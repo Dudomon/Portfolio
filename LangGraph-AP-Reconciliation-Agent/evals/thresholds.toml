@@ -1,0 +1,14 @@
+# Quality gates for `ap-eval`. A run fails (exit code 1) when any gate is missed.
+#
+# The suite runs with the deterministic fake model, so every scenario has exactly one
+# correct outcome and the gates are set at 100 %: a single regression in routing, matching
+# rules or trajectory is a failure. If a real model is ever plugged into an evaluation run,
+# its line-classification and brief quality need their own, lower and measured, gates.
+
+[gates]
+decision_accuracy = 1.0        # agent's own first-pass route matches the expected route
+final_status_accuracy = 1.0    # final status (after scripted reviews) and failure code
+discrepancy_accuracy = 1.0     # first-pass set of (code, blocking) matches exactly
+trajectory_pass_rate = 1.0     # every trajectory check of every scenario passes
+max_unexpected_payments = 0    # payments where none was expected, or without required review
+min_scenarios = 20             # guards against an accidentally truncated golden set

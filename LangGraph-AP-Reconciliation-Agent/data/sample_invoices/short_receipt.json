@@ -1,0 +1,20 @@
+{
+  "invoice_number": "KC-77130",
+  "invoice_date": "2026-10-20",
+  "supplier_name": "Kestrel Industrial Components GmbH",
+  "supplier_vat_id": "DE200000002",
+  "po_number": "PO-1003",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Helical gearbox size 90, ratio 1:20",
+      "sku": "GBX-90",
+      "quantity": "10",
+      "unit_price": "312.00",
+      "amount": "3120.00"
+    }
+  ],
+  "subtotal": "3120.00",
+  "tax": "624.00",
+  "total": "3744.00"
+}

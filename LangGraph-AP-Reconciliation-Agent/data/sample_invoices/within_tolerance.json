@@ -1,0 +1,27 @@
+{
+  "invoice_number": "KC-77120",
+  "invoice_date": "2026-10-20",
+  "supplier_name": "Kestrel Industrial Components GmbH",
+  "supplier_vat_id": "DE200000002",
+  "po_number": "PO-1002",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Deep groove ball bearing 6204-2RS",
+      "sku": "BRG-6204",
+      "quantity": "500",
+      "unit_price": "2.44",
+      "amount": "1220.00"
+    },
+    {
+      "description": "Shaft seal 35x52x7 NBR",
+      "sku": "SEAL-35",
+      "quantity": "200",
+      "unit_price": "1.10",
+      "amount": "220.00"
+    }
+  ],
+  "subtotal": "1440.00",
+  "tax": "288.00",
+  "total": "1728.00"
+}

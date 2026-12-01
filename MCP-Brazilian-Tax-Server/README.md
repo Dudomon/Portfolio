@@ -258,11 +258,12 @@ Run on Windows 11, Python 3.12.13, uv 0.11.13, `mcp` 1.30.0:
 | `uv run python scripts/generate_samples.py --check` | Pass (samples match the generator) |
 | `br-tax-mcp --transport http` by hand | Started; `401` without token; `initialize` succeeded with token; `/healthz` returned; refused to start with a short token |
 
+| GitHub Actions workflow (both jobs) | Passed on the first push: the Python job, and the Docker job that builds the image and smoke-tests `/healthz` and the `401` response |
+
 **Not verified:**
 
-- **Docker image** — Docker was not available on the build machine; the `Dockerfile` and
-  the CI `docker` job have not been run.
-- **The CI workflow** has not run on GitHub Actions; its steps were run locally one by one.
+- **Docker image locally** — Docker was not available on the development machine; the image
+  has only been built and smoke-tested by the CI job above.
 - **`examples/llm_agent.py`** has not been run (it needs an Anthropic API key and spends
   tokens). The `anthropic` package is not installed in the dev environment, so mypy treats
   it as untyped and its SDK calls are not verified either.

@@ -1,0 +1,20 @@
+# Reconciliation policy. Every value here is read by the deterministic rules in
+# src/ap_agent/matching.py and src/ap_agent/graph/; the LLM never sees or applies them.
+# Amounts are in the invoice currency. All numbers are illustrative, not a recommendation.
+
+[matching]
+price_tolerance_pct = "2.0"            # unit price may exceed the PO price by up to 2 %
+price_tolerance_abs_per_line = "50.00" # ...and by no more than 50.00 per line in total
+quantity_tolerance_units = "0"         # never pay for more than was received
+total_tolerance_abs = "0.05"           # rounding allowance for invoice arithmetic
+description_min_confidence = 0.75      # LLM line pairings below this are not accepted
+
+[approval]
+auto_approve_limit = "10000.00"        # gross totals above this always need a human
+
+[duplicates]
+suspect_same_amount_and_date = true
+
+[agent]
+max_steps = 30                         # node executions per invoice, across resumes
+max_review_rounds = 3                  # edit-and-rematch rounds before escalation

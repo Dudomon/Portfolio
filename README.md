@@ -38,6 +38,8 @@ This repository is my software development portfolio. It contains a curated set 
    * Lakehouse workflow, MLflow patterns, bias testing, explainability documentation
 5. MCP Brazilian Tax Server `MCP-Brazilian-Tax-Server`
    * Model Context Protocol server (official Python SDK) exposing tools, resources and prompts for CNPJ/CPF validation, NF-e access key and XML parsing, consistency audit, tax calculation and CBS/IBS reform simulation; stdio and streamable HTTP with bearer auth
+6. LangGraph AP Reconciliation Agent `LangGraph-AP-Reconciliation-Agent`
+   * Stateful LangGraph agent for three-way invoice matching: durable SQLite checkpoints, human-in-the-loop interrupts, idempotent side effects, Langfuse tracing, and a golden-set evaluation that scores decisions and trajectories and gates CI
 
 ### Enterprise tax and SAP focused projects
 
@@ -110,6 +112,8 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
    * Lakehouse, padrões de MLflow, testes de viés, documentação de explicabilidade
 5. Servidor MCP Fiscal Brasileiro `MCP-Brazilian-Tax-Server`
    * Servidor Model Context Protocol (SDK oficial em Python) com tools, resources e prompts para validação de CNPJ/CPF, chave de acesso e XML de NF-e, auditoria de consistência, cálculo de tributos e simulação da reforma CBS/IBS; stdio e streamable HTTP com autenticação bearer
+6. Agente de Conciliação de Contas a Pagar com LangGraph `LangGraph-AP-Reconciliation-Agent`
+   * Agente LangGraph com estado para three-way match de faturas: checkpoints duráveis em SQLite, interrupções para revisão humana, efeitos colaterais idempotentes, tracing com Langfuse e avaliação com golden set que mede decisões e trajetórias e bloqueia o CI
 
 ### Projetos empresariais de impostos e integração com SAP
 

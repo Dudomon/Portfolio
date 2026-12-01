@@ -1,0 +1,27 @@
+{
+  "invoice_number": "BL-2026-0102",
+  "invoice_date": "2026-10-20",
+  "supplier_name": "Brightline Office Supplies Ltd",
+  "supplier_vat_id": "GB100000001",
+  "po_number": "PO-1001",
+  "currency": "EUR",
+  "lines": [
+    {
+      "description": "Ergonomic office chair, mesh back",
+      "sku": "CH-ERGO-01",
+      "quantity": "10",
+      "unit_price": "205.00",
+      "amount": "2050.00"
+    },
+    {
+      "description": "Electric standing desk 160x80",
+      "sku": "DK-STAND-02",
+      "quantity": "5",
+      "unit_price": "420.00",
+      "amount": "2100.00"
+    }
+  ],
+  "subtotal": "4150.00",
+  "tax": "830.00",
+  "total": "4980.00"
+}

@@ -413,11 +413,13 @@ Verified by running:
   reviews, edit-and-resume to an approved payment, `409` on a second review, `404` for an
   unknown run, JSON logs on stdout.
 
+- The GitHub Actions workflow passed on the first push, on Ubuntu: lint, format check, mypy,
+  pytest and the `ap-eval` gate in one job, and the container image build in the other.
+
 Not verified:
 
-- **Docker image**: the Dockerfile was not built (no Docker on the development machine).
-- **CI workflow**: not executed on GitHub Actions; only its individual commands were run
-  locally, on Windows rather than Ubuntu.
+- **Docker image at runtime**: the image is built by CI but was never started; there is no
+  Docker on the development machine.
 - **Live Langfuse**: no traces were sent to a Langfuse server. The tests check the spans the
   SDK produces, not that a server ingests and displays them as described.
 - **Real LLM provider**: never called against a live endpoint. Prompt quality, structured

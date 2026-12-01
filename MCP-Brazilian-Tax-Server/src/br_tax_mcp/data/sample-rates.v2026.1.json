@@ -1,0 +1,49 @@
+{
+  "version": "2026.1-sample",
+  "status": "ILLUSTRATIVE SAMPLE DATA - NOT AUTHORITATIVE",
+  "disclaimer": "Every rate in this file is sample data for demonstrating the calculation engine. Rates are simplified (no FCP, no benefits, no NCM-specific ICMS rules, no ST/MVA) and may not match current legislation. Do not use them to fill in real tax documents or returns; take rates from legislation or a maintained tax-content provider.",
+  "updated": "2026-12-01",
+  "icms": {
+    "default_internal_rate": "18.00",
+    "internal_rate_by_uf": {
+      "SP": "18.00",
+      "MG": "18.00",
+      "PR": "19.50",
+      "RJ": "20.00"
+    },
+    "interstate": {
+      "default": "12.00",
+      "south_southeast_to_north_northeast_midwest_es": "7.00",
+      "imported_goods": "4.00"
+    },
+    "imported_origin_codes": ["1", "2", "3", "8"],
+    "notes": "Interstate structure follows Senate Resolutions 22/1989 (12% / 7%) and 13/2012 (4% for imported goods); the internal rates are illustrative."
+  },
+  "pis_cofins": {
+    "lucro_real": { "pis": "1.65", "cofins": "7.60", "method": "non-cumulative" },
+    "lucro_presumido": { "pis": "0.65", "cofins": "3.00", "method": "cumulative" }
+  },
+  "ipi": {
+    "default_rate": "0.00",
+    "by_ncm": {
+      "84672100": { "rate": "6.50", "description": "Sample: electric drills" },
+      "82052000": { "rate": "0.00", "description": "Sample: hammers" },
+      "73181500": { "rate": "5.00", "description": "Sample: threaded screws and bolts" },
+      "82032010": { "rate": "6.50", "description": "Sample: pliers" }
+    }
+  },
+  "reform": {
+    "reference_rates": { "cbs": "8.80", "ibs": "17.70" },
+    "notes": "Year-by-year structure modelled on EC 132/2023 and LC 214/2025: 2026 test rates (CBS 0.9% and IBS 0.1%, offset against PIS/COFINS), CBS replacing PIS/COFINS from 2027 with IPI zeroed (except Zona Franca de Manaus competitors, not modelled), ICMS/ISS stepped down 10 percentage points of their rate per year from 2029 to 2032 and extinct in 2033. The reference rates are assumptions; the real ones are set by Senate resolution.",
+    "schedule": [
+      { "year": 2026, "cbs_rate": "0.90", "ibs_rate": "0.10", "icms_factor": "1.00", "pis_cofins_active": true, "ipi_active": true, "test_phase": true, "note": "Test year: CBS/IBS are shown on the document and offset against PIS/COFINS, so they add no burden." },
+      { "year": 2027, "cbs_rate": "8.70", "ibs_rate": "0.10", "icms_factor": "1.00", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "CBS replaces PIS/COFINS (reduced by 0.1 p.p. while IBS is 0.1%); IPI zeroed." },
+      { "year": 2028, "cbs_rate": "8.70", "ibs_rate": "0.10", "icms_factor": "1.00", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "Same as 2027." },
+      { "year": 2029, "cbs_rate": "8.80", "ibs_rate": "1.77", "icms_factor": "0.90", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "ICMS at 90% of its rate; IBS at 10% of reference." },
+      { "year": 2030, "cbs_rate": "8.80", "ibs_rate": "3.54", "icms_factor": "0.80", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "ICMS at 80% of its rate; IBS at 20% of reference." },
+      { "year": 2031, "cbs_rate": "8.80", "ibs_rate": "5.31", "icms_factor": "0.70", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "ICMS at 70% of its rate; IBS at 30% of reference." },
+      { "year": 2032, "cbs_rate": "8.80", "ibs_rate": "7.08", "icms_factor": "0.60", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "ICMS at 60% of its rate; IBS at 40% of reference." },
+      { "year": 2033, "cbs_rate": "8.80", "ibs_rate": "17.70", "icms_factor": "0.00", "pis_cofins_active": false, "ipi_active": false, "test_phase": false, "note": "ICMS extinct; IBS at full reference rate." }
+    ]
+  }
+}

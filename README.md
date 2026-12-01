@@ -36,6 +36,8 @@ This repository is my software development portfolio. It contains a curated set 
    * TypeScript first gateway, provider abstraction, SDK, UI surface
 4. Databricks MLOps with MLflow and Responsible AI `Databricks-MLflow-Responsible-AI`
    * Lakehouse workflow, MLflow patterns, bias testing, explainability documentation
+5. MCP Brazilian Tax Server `MCP-Brazilian-Tax-Server`
+   * Model Context Protocol server (official Python SDK) exposing tools, resources and prompts for CNPJ/CPF validation, NF-e access key and XML parsing, consistency audit, tax calculation and CBS/IBS reform simulation; stdio and streamable HTTP with bearer auth
 
 ### Enterprise tax and SAP focused projects
 
@@ -106,6 +108,8 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
    * Gateway TypeScript, abstração de provedores, SDK, superfície de UI
 4. MLOps com Databricks, MLflow e Responsible AI `Databricks-MLflow-Responsible-AI`
    * Lakehouse, padrões de MLflow, testes de viés, documentação de explicabilidade
+5. Servidor MCP Fiscal Brasileiro `MCP-Brazilian-Tax-Server`
+   * Servidor Model Context Protocol (SDK oficial em Python) com tools, resources e prompts para validação de CNPJ/CPF, chave de acesso e XML de NF-e, auditoria de consistência, cálculo de tributos e simulação da reforma CBS/IBS; stdio e streamable HTTP com autenticação bearer
 
 ### Projetos empresariais de impostos e integração com SAP
 
@@ -142,4 +146,4 @@ Alguns projetos são proprietários e mostram somente documentação. O código 
 * Localização: Brasil
 * Idiomas: Português nativo, Inglês profissional
 
-Last update: 2026-10-09
+Last update: 2026-12-01

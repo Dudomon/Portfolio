@@ -1,0 +1,90 @@
+[project]
+name = "br-tax-mcp"
+version = "0.1.0"
+description = "Model Context Protocol server exposing Brazilian fiscal tools: CNPJ/CPF validation, NF-e access keys and XML, tax calculation and a CBS/IBS transition simulation."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "defusedxml>=0.7.1",
+    "mcp>=1.30,<2",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "starlette>=0.40",
+    "uvicorn>=0.32",
+]
+
+[project.scripts]
+br-tax-mcp = "br_tax_mcp.__main__:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+    "types-defusedxml>=0.7",
+]
+# Only needed for examples/llm_agent.py, which calls the Anthropic API with your own key.
+llm-example = [
+    "anthropic>=0.40",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/br_tax_mcp"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "examples", "scripts"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "N", "S", "SIM", "RUF", "ASYNC", "PT", "RET", "PL", "TRY", "C4", "PTH",
+]
+ignore = [
+    "TRY003",  # contextual exception messages are more useful than bespoke subclasses
+    "RUF001",  # Portuguese text legitimately contains accented characters
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "S105", "S106", "S603", "S104"]
+"examples/**" = ["T201", "S603", "PLR2004", "S101", "PLR0915"]
+"scripts/**" = ["T201", "S311", "PLR2004"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["br_tax_mcp"]
+known-local-folder = ["conftest"]
+
+[tool.ruff.lint.pylint]
+max-args = 10
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests", "examples", "scripts"]
+mypy_path = "src,tests"
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+filterwarnings = ["error::RuntimeWarning"]

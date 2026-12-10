@@ -42,6 +42,8 @@ This repository is my software development portfolio. It contains a curated set 
    * Stateful LangGraph agent for three-way invoice matching: durable SQLite checkpoints, human-in-the-loop interrupts, idempotent side effects, Langfuse tracing, and a golden-set evaluation that scores decisions and trajectories and gates CI
 7. Tray.ai Workflow Patterns `Tray-Workflow-Patterns`
    * Nine importable Tray.ai workflows run end to end in a live workspace: LLM extraction with deterministic validation, source grounding and bounded self-repair, uncertain-write reconciliation, durable queue with idempotent finalize, shared HTTP hop with bounded retry, and offline evaluation
+8. Gold Trading RL Research `Gold-Trading-RL-Research`
+   * Recurrent multi-head PPO for intraday gold with a rule-based teacher, a custom simulation environment and a sealed out-of-sample protocol; reports the held-out results honestly, including what did not work
 
 ### Enterprise tax and SAP focused projects
 
@@ -118,6 +120,8 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
    * Agente LangGraph com estado para three-way match de faturas: checkpoints duráveis em SQLite, interrupções para revisão humana, efeitos colaterais idempotentes, tracing com Langfuse e avaliação com golden set que mede decisões e trajetórias e bloqueia o CI
 7. Padrões de Workflow no Tray.ai `Tray-Workflow-Patterns`
    * Nove workflows importáveis do Tray.ai executados de ponta a ponta num workspace real: extração com LLM e validação determinística, rastreabilidade à fonte e auto-reparo limitado, reconciliação de escrita incerta, fila durável com finalização idempotente, hop HTTP compartilhado com retry limitado e avaliação offline
+8. Pesquisa de RL para Trading de Ouro `Gold-Trading-RL-Research`
+   * PPO recorrente multi-head para ouro intraday, com professor baseado em regras, ambiente de simulação próprio e protocolo selado fora da amostra; resultados do holdout reportados com honestidade, incluindo o que não funcionou
 
 ### Projetos empresariais de impostos e integração com SAP
 

@@ -1,0 +1,48 @@
+name: gold-trading-rl-research
+
+on:
+  push:
+    paths:
+      - 'Gold-Trading-RL-Research/**'
+      - '.github/workflows/gold-trading-rl-research-ci.yml'
+  pull_request:
+    paths:
+      - 'Gold-Trading-RL-Research/**'
+      - '.github/workflows/gold-trading-rl-research-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Gold-Trading-RL-Research
+
+jobs:
+  test:
+    name: Tests and synthetic smoke runs (CPU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install CPU-only dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "numpy>=1.26" "pytest>=8"
+
+      - name: Tests (synthetic data, offline)
+        run: python -B -m pytest -q
+
+      - name: Synthetic training smoke run
+        run: python -B scripts/smoke_train.py --steps 512
+
+      - name: Synthetic evaluation smoke run
+        run: python -B scripts/smoke_eval.py

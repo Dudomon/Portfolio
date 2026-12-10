@@ -1,0 +1,5 @@
+# Runtime
+numpy>=1.26
+torch>=2.2
+# Tests
+pytest>=8

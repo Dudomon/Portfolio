@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Market data (never committed; the real dataset is private)
+data/
+*.csv
+*.npz
+
+# Model weights and checkpoints
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+
+# Training / evaluation outputs and logs
+artifacts/
+training_artifacts/
+analysis/
+logs/
+*.jsonl
+*.log
+
+# Secrets and local settings
+secrets/
+.env
+.env.*
+*.key
+.claude/

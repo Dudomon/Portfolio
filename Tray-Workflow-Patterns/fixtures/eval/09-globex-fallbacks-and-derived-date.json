@@ -1,0 +1,76 @@
+{
+  "name": "09-globex-fallbacks-and-derived-date",
+  "description": "No currency, date or ship-to in the document: the Globex profile fills EUR and RIV-MAIN and derives received + 21 days.",
+  "sender_domain": "globex.example",
+  "received_at": "2026-12-01T10:00:00Z",
+  "document": "Purchase Order: PO-20077\nSupplier: Globex Industrial\nItems:\n- SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35",
+  "model_output": {
+    "po_number": {
+      "value": "PO-20077",
+      "source": "Purchase Order: PO-20077"
+    },
+    "supplier_name": {
+      "value": "Globex Industrial",
+      "source": "Supplier: Globex Industrial"
+    },
+    "currency": {
+      "value": null,
+      "source": null
+    },
+    "requested_delivery_date": {
+      "value": null,
+      "source": null
+    },
+    "ship_to": {
+      "value": null,
+      "source": null
+    },
+    "lines": [
+      {
+        "sku": {
+          "value": "GX-CABLE-2",
+          "source": "SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35"
+        },
+        "description": {
+          "value": "Copper cable 2mm",
+          "source": "SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35"
+        },
+        "quantity": {
+          "value": "1,200",
+          "source": "SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35"
+        },
+        "unit_of_measure": {
+          "value": "Meters",
+          "source": "SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35"
+        },
+        "unit_price": {
+          "value": "1.35",
+          "source": "SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "valid": true,
+    "extraction": {
+      "currency": "",
+      "requested_delivery_date": ""
+    },
+    "line_units": [
+      "M"
+    ],
+    "enrichment": {
+      "valid": true,
+      "order": {
+        "currency": "EUR",
+        "ship_to_code": "RIV-MAIN",
+        "requested_delivery_date": "2026-12-22",
+        "order_total": 1620
+      },
+      "rules": [
+        "fallback:globex.example",
+        "lead_days:21"
+      ]
+    }
+  }
+}

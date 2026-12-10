@@ -1,0 +1,16 @@
+# Filled exports carry real workspace and workflow IDs: keep them local.
+dist/
+live-ids.json
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Node and editor noise
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

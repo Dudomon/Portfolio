@@ -1,0 +1,117 @@
+{
+  "sender_domain": "northwind.example",
+  "received_at": "2026-12-01T10:00:00Z",
+  "document": "PO Number: PO-10030\nSupplier: Northwind Fasteners\nCurrency: US Dollars\nDeliver by: January 20, 2027\nItems:\n- SKU NW-A | Part A | qty 10 | unit PCS | price 1.00\n- SKU NW-B | Part B | qty 3 | unit Pieces. | price 2.50\n- SKU NW-C | Part C | qty 2 | unit Kilograms | price 4.00",
+  "name": "08-normalization-case-punctuation-units",
+  "description": "Case, punctuation and unit words normalize before a whole-string lookup: 'PCS', 'Pieces.' -> EA; 'Kilograms' -> KG; 'US Dollars' -> USD.",
+  "model_output": {
+    "po_number": {
+      "value": "PO-10030",
+      "source": "PO Number: PO-10030"
+    },
+    "supplier_name": {
+      "value": "Northwind Fasteners",
+      "source": "Supplier: Northwind Fasteners"
+    },
+    "currency": {
+      "value": "US Dollars",
+      "source": "Currency: US Dollars"
+    },
+    "requested_delivery_date": {
+      "value": "January 20, 2027",
+      "source": "Deliver by: January 20, 2027"
+    },
+    "ship_to": {
+      "value": null,
+      "source": null
+    },
+    "lines": [
+      {
+        "sku": {
+          "value": "NW-A",
+          "source": "SKU NW-A | Part A | qty 10 | unit PCS | price 1.00"
+        },
+        "description": {
+          "value": "Part A",
+          "source": "SKU NW-A | Part A | qty 10 | unit PCS | price 1.00"
+        },
+        "quantity": {
+          "value": "10",
+          "source": "SKU NW-A | Part A | qty 10 | unit PCS | price 1.00"
+        },
+        "unit_of_measure": {
+          "value": "PCS",
+          "source": "SKU NW-A | Part A | qty 10 | unit PCS | price 1.00"
+        },
+        "unit_price": {
+          "value": "1.00",
+          "source": "SKU NW-A | Part A | qty 10 | unit PCS | price 1.00"
+        }
+      },
+      {
+        "sku": {
+          "value": "NW-B",
+          "source": "SKU NW-B | Part B | qty 3 | unit Pieces. | price 2.50"
+        },
+        "description": {
+          "value": "Part B",
+          "source": "SKU NW-B | Part B | qty 3 | unit Pieces. | price 2.50"
+        },
+        "quantity": {
+          "value": "3",
+          "source": "SKU NW-B | Part B | qty 3 | unit Pieces. | price 2.50"
+        },
+        "unit_of_measure": {
+          "value": "Pieces.",
+          "source": "SKU NW-B | Part B | qty 3 | unit Pieces. | price 2.50"
+        },
+        "unit_price": {
+          "value": "2.50",
+          "source": "SKU NW-B | Part B | qty 3 | unit Pieces. | price 2.50"
+        }
+      },
+      {
+        "sku": {
+          "value": "NW-C",
+          "source": "SKU NW-C | Part C | qty 2 | unit Kilograms | price 4.00"
+        },
+        "description": {
+          "value": "Part C",
+          "source": "SKU NW-C | Part C | qty 2 | unit Kilograms | price 4.00"
+        },
+        "quantity": {
+          "value": "2",
+          "source": "SKU NW-C | Part C | qty 2 | unit Kilograms | price 4.00"
+        },
+        "unit_of_measure": {
+          "value": "Kilograms",
+          "source": "SKU NW-C | Part C | qty 2 | unit Kilograms | price 4.00"
+        },
+        "unit_price": {
+          "value": "4.00",
+          "source": "SKU NW-C | Part C | qty 2 | unit Kilograms | price 4.00"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "valid": true,
+    "extraction": {
+      "currency": "USD",
+      "requested_delivery_date": "2027-01-20",
+      "ship_to_code": ""
+    },
+    "line_units": [
+      "EA",
+      "EA",
+      "KG"
+    ],
+    "enrichment": {
+      "valid": true,
+      "order": {
+        "ship_to_code": "SPR-DOCK-4",
+        "order_total": 25.5
+      }
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "ce6580fe-e923-5df9-a058-99da80400d11",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "498ed270-7cc1-5467-9ae0-d4d60849a510",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "f713720a-5908-5e32-915e-5d0ce39b02c1",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Queue - Replay Unit",
+      "description": "Protected operator webhook. Resets one unit to staged when that is safe; an unknown outcome needs operator_confirmed_checked. Replay is safe by construction because the worker always finds before it creates.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "storage-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "storage-2",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "trigger-reply-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Replay Request",
+          "connector": {
+            "name": "webhook",
+            "version": "2.3"
+          },
+          "operation": "webhook_with_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "allow_cors": {
+              "type": "boolean",
+              "value": false
+            },
+            "token": {
+              "type": "jsonpath",
+              "value": "$.config.replay_csrf_token"
+            }
+          }
+        },
+        "storage-1": {
+          "title": "Read Unit To Replay",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.trigger.body.unit_id}"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {}
+            }
+          },
+          "description": "Writers: this workflow, Intake and Queue - Supervisor https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__QUEUE_SUPERVISOR/edit"
+        },
+        "script-1": {
+          "title": "Decide Replay",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "unit"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-1.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "unit_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.body.unit_id",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "operator_confirmed_checked"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.body.operator_confirmed_checked",
+                      "fallback": {
+                        "type": "boolean",
+                        "value": false
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reason"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.body.reason",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "stale_minutes"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.queue_claim_stale_minutes",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script decides whether one queue unit may be replayed and, if so,\n * resets it to \"staged\" for the next supervisor run.\n *\n * DESCRIPTION:\n * 0) Replay is safe by construction: the worker always looks the order up\n *    by its stable external reference before creating it, so re-running a\n *    unit whose order exists finds it instead of creating a duplicate.\n * 1) Allowed: failed_retryable, failed_permanent, and in_progress whose\n *    claim is older than queue_claim_stale_minutes (a crashed run).\n * 2) needs_review (outcome unknown) requires operator_confirmed_checked,\n *    i.e. a person has checked the destination.\n * 3) Refused: done, staged, a fresh in_progress claim, unknown units.\n *\n * EXTERNAL USAGE:\n * - input.unit: Project storage value written by Intake, Queue -\n *   Supervisor and this workflow.\n *\n * EXPECTED INPUT:\n * - input.unit: object or {}.\n * - input.unit_id: string, requested unit (from the protected webhook).\n * - input.operator_confirmed_checked: boolean.\n * - input.reason: string, operator note kept in the unit history.\n * - input.stale_minutes: string or number, Config Data\n *   queue_claim_stale_minutes.\n *\n * OUTPUT:\n * - \"should_write\": boolean.\n * - \"http_status\": number, 200 when replayed, 409 when refused.\n * - \"unit\": object, the reset unit (or the unchanged one).\n * - \"response\": object { replayed, unit_id, previous_status, message }.\n * -----------------------------------------------------------\n */\n\nconst MAX_HISTORY = 20;\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction parseInteger(value) {\n  if (typeof value === \"number\" && Number.isInteger(value)) return value;\n  if (typeof value === \"string\" && /^\\d+$/.test(value.trim())) return Number(value.trim());\n  return null;\n}\n\nfunction refuse(output, message) {\n  output.response.message = message;\n  return output;\n}\n\nexports.step = function (input) {\n  const unit = isPlainObject(input.unit) ? input.unit : {};\n  const unit_id = normalizeString(input.unit_id);\n  const previous_status = normalizeString(unit.status);\n  const output = {\n    \"should_write\": false,\n    \"http_status\": 409,\n    \"unit\": unit,\n    \"response\": { \"replayed\": false, \"unit_id\": unit_id, \"previous_status\": previous_status, \"message\": \"\" },\n  };\n\n  if (unit_id === \"\" || normalizeString(unit.unit_id) !== unit_id) return refuse(output, \"Unit not found.\");\n\n  const stale_minutes = parseInteger(input.stale_minutes);\n  if (stale_minutes === null || stale_minutes < 1) return refuse(output, \"Config queue_claim_stale_minutes must be a positive integer.\");\n\n  if (previous_status === \"done\") return refuse(output, \"Unit is done; replay refused.\");\n  if (previous_status === \"staged\") return refuse(output, \"Unit is already staged.\");\n  if (previous_status === \"in_progress\") {\n    const claimed_ms = Date.parse(normalizeString(unit.claimed_at));\n    const is_stale = !Number.isNaN(claimed_ms) && Date.now() - claimed_ms > stale_minutes * 60000;\n    if (!is_stale) return refuse(output, \"Unit is being processed by a live claim; replay refused.\");\n  } else if (previous_status === \"needs_review\") {\n    if (input.operator_confirmed_checked !== true) {\n      return refuse(output, \"Outcome was unknown; check the destination and replay with operator_confirmed_checked = true.\");\n    }\n  } else if (![\"failed_retryable\", \"failed_permanent\"].includes(previous_status)) {\n    return refuse(output, \"Status \" + (previous_status || \"unknown\") + \" cannot be replayed.\");\n  }\n\n  const now_iso = new Date().toISOString();\n  const history = (Array.isArray(unit.history) ? unit.history : []).concat([{\n    \"at\": now_iso, \"event\": \"replay_requested\", \"previous_status\": previous_status, \"reason\": normalizeString(input.reason).slice(0, 200),\n  }]);\n  output.should_write = true;\n  output.http_status = 200;\n  output.unit = Object.assign({}, unit, {\n    \"status\": \"staged\",\n    \"claim_id\": \"\",\n    \"claimed_at\": \"\",\n    \"updated_at\": now_iso,\n    \"history\": history.slice(Math.max(0, history.length - MAX_HISTORY)),\n  });\n  output.response.replayed = true;\n  output.response.message = \"Unit reset from \" + previous_status + \" to staged; the next supervisor run will process it.\";\n  return output;\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Allowed statuses, stale-claim rule and operator confirmation for unknown outcomes."
+        },
+        "boolean-condition-1": {
+          "title": "Replay Allowed?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_write"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-2": {
+          "title": "Write Reset Unit",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.trigger.body.unit_id}"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.unit"
+            }
+          },
+          "description": "Stores the unit back as staged."
+        },
+        "trigger-reply-1": {
+          "title": "Reply To Operator",
+          "connector": {
+            "name": "trigger-reply",
+            "version": "1.1"
+          },
+          "operation": "trigger-reply",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "status": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.http_status"
+            },
+            "body": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.response"
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": []
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

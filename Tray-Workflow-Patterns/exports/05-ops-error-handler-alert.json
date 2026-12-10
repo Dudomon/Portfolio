@@ -1,0 +1,306 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "2e9b74e9-962d-511f-a7a5-04bf9a108fd2",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "bbb939ec-83b4-5373-8dff-ebc6ae5c82ef",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "f4b9c290-5153-5af1-99cf-82e9a5fec9d6",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Ops - Error Handler And Alert",
+      "description": "Callable. The single error-record builder: one record shape and one readable sentence per failure, appended to a Project-storage log, with an Account-scoped fallback log when the primary write fails. Sends no outbound notification.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "storage-1",
+          "type": "branch",
+          "content": {
+            "success": [],
+            "error": [
+              {
+                "name": "storage-2",
+                "type": "normal",
+                "content": {}
+              }
+            ]
+          }
+        },
+        {
+          "name": "script-2",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "callable-workflow-response-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Error Contract",
+          "connector": {
+            "name": "callable-trigger",
+            "version": "2.0"
+          },
+          "operation": "trigger_and_respond",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "script-1": {
+          "title": "Build Error Record",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "error"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.error",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "caller_execution_log_url"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.caller_execution_log_url",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reporter_execution_log_url"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script is the single error-record builder: every failure in the\n * project becomes the same record with one readable sentence that names\n * the service, the status, the provider's message and the business\n * reference.\n *\n * DESCRIPTION:\n * 0) Normalizes the error contract sent by the caller (missing fields get\n *    explicit \"unknown\" wording instead of disappearing).\n * 1) Builds the sentence:\n *    \"<service> <status phrase> during <operation> for <reference>:\n *     <provider message or summary>.\" plus a do-not-replay warning.\n * 2) Builds the record with trace links of the caller and this reporter.\n *\n * EXTERNAL USAGE:\n * - input.error: written by the caller from provider responses; its\n *   provider_message is quoted, never rewritten.\n *\n * EXPECTED INPUT:\n * - input.error: object, error contract (see README \"Error contract\").\n * - input.caller_execution_log_url: string, used when the contract has\n *   none (the shared hop passes its own caller's link inside the contract).\n * - input.reporter_execution_log_url: string.\n *\n * OUTPUT:\n * - \"record\": object, the stored error record.\n * -----------------------------------------------------------\n */\n\nconst MAX_TEXT_LENGTH = 400;\nconst SEVERITIES = [\"error\", \"warning\"];\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.replace(/\\s+/g, \" \").trim().slice(0, MAX_TEXT_LENGTH);\n}\n\nfunction stripFinalPeriod(text) {\n  return text.replace(/[.\\s]+$/, \"\");\n}\n\nfunction fnv1a32(text) {\n  let hash = 0x811c9dc5;\n  for (let index = 0; index < text.length; index += 1) {\n    hash ^= text.charCodeAt(index);\n    hash = Math.imul(hash, 0x01000193) >>> 0;\n  }\n  return hash.toString(16).padStart(8, \"0\");\n}\n\nfunction statusPhrase(status_code, error_type) {\n  if (status_code > 0) return \"returned HTTP \" + String(status_code);\n  if (error_type !== \"\") return \"failed with \" + error_type.replace(/_/g, \" \");\n  return \"failed\";\n}\n\nfunction buildSentence(fields) {\n  const detail = fields.provider_message !== \"\" ? fields.provider_message : fields.summary;\n  const reference = fields.business_reference !== \"\" ? fields.business_reference : \"no business reference\";\n  let sentence = fields.service + \" \" + statusPhrase(fields.status_code, fields.error_type)\n    + \" during \" + fields.operation + \" for \" + reference;\n  if (detail !== \"\") sentence += \": \" + stripFinalPeriod(detail);\n  sentence += \".\";\n  if (fields.do_not_replay) sentence += \" Do not replay before checking the destination.\";\n  return sentence;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const error = isPlainObject(input.error) ? input.error : {};\n  const occurred_at = new Date().toISOString();\n\n  const fields = {\n    \"source_workflow\": normalizeString(error.source_workflow) || \"unknown workflow\",\n    \"stage\": normalizeString(error.stage) || \"unknown stage\",\n    \"error_type\": normalizeString(error.error_type),\n    \"service\": normalizeString(error.service) || \"Unknown service\",\n    \"operation\": normalizeString(error.operation) || \"an unnamed operation\",\n    \"status_code\": Number.isInteger(error.status_code) ? error.status_code : 0,\n    \"provider_message\": normalizeString(error.provider_message),\n    \"summary\": normalizeString(error.summary),\n    \"business_reference\": normalizeString(error.business_reference),\n    \"correlation_id\": normalizeString(error.correlation_id),\n    \"severity\": SEVERITIES.includes(normalizeString(error.severity)) ? normalizeString(error.severity) : \"error\",\n    \"do_not_replay\": error.do_not_replay === true,\n  };\n\n  const record = {\n    \"record_id\": \"err-\" + fnv1a32([fields.correlation_id, fields.stage, occurred_at, fields.summary].join(\"|\")),\n    \"occurred_at\": occurred_at,\n    \"severity\": fields.severity,\n    \"message\": buildSentence(fields),\n    \"source_workflow\": fields.source_workflow,\n    \"stage\": fields.stage,\n    \"error_type\": fields.error_type || \"unclassified\",\n    \"service\": fields.service,\n    \"operation\": fields.operation,\n    \"status_code\": fields.status_code,\n    \"provider_message\": fields.provider_message,\n    \"business_reference\": fields.business_reference,\n    \"correlation_id\": fields.correlation_id,\n    \"do_not_replay\": fields.do_not_replay,\n    \"caller_execution_log_url\": normalizeString(error.caller_execution_log_url) || normalizeString(input.caller_execution_log_url),\n    \"reporter_execution_log_url\": normalizeString(input.reporter_execution_log_url),\n    \"details\": isPlainObject(error.details) ? error.details : {},\n  };\n\n  return { \"record\": record };\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "One record builder; the message names service, status, provider message and business reference."
+        },
+        "storage-1": {
+          "title": "Append To Error Log",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "append_to_list",
+          "output_schema": {},
+          "error_handling": {
+            "strategy": "manual"
+          },
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_ops_error_log"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.record"
+            },
+            "create_if_missing": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "description": "Primary sink: Project-scoped error log."
+        },
+        "storage-2": {
+          "title": "Append To Fallback Error Log",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "append_to_list",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Account"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_ops_error_log_fallback"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.record"
+            },
+            "create_if_missing": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "description": "Fallback sink when the primary append fails: Account-scoped log."
+        },
+        "script-2": {
+          "title": "Build Reporter Response",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "record"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.record"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "primary_error"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.errors.storage-1",
+                      "fallback": {
+                        "type": "null",
+                        "value": null
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script tells the caller where the error record was written: the\n * primary Project log, or the Account-scoped fallback log when the primary\n * write failed.\n *\n * DESCRIPTION:\n * 0) Reads the primary write's error (null when the write succeeded).\n * 1) Returns { recorded, sink, record_id, message }.\n *\n * EXTERNAL USAGE:\n * - None.\n *\n * EXPECTED INPUT:\n * - input.record: object, the record built by this workflow.\n * - input.primary_error: object or null, the primary storage step error.\n *\n * OUTPUT:\n * - \"response\": object { recorded, sink, record_id, message }.\n * -----------------------------------------------------------\n */\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nexports.step = function (input) {\n  const record = isPlainObject(input.record) ? input.record : {};\n  const primary_failed = isPlainObject(input.primary_error) && Object.keys(input.primary_error).length > 0;\n  return {\n    \"response\": {\n      \"recorded\": true,\n      \"sink\": primary_failed ? \"fallback\" : \"primary\",\n      \"record_id\": typeof record.record_id === \"string\" ? record.record_id : \"\",\n      \"message\": typeof record.message === \"string\" ? record.message : \"\",\n    },\n  };\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Tells the caller which sink holds the record."
+        },
+        "callable-workflow-response-1": {
+          "title": "Return Record Receipt",
+          "connector": {
+            "name": "callable-workflow-response",
+            "version": "1.0"
+          },
+          "operation": "response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "response": {
+              "type": "jsonpath",
+              "value": "$.steps.script-2.result.response"
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": []
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

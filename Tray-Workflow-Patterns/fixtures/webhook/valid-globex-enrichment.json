@@ -1,0 +1,21 @@
+{
+  "description": "Email without currency, delivery date or ship-to. The Globex profile fills EUR and RIV-MAIN and derives the delivery date (received + 21 days).",
+  "auth_case": "valid_secret",
+  "headers": {},
+  "body": {
+    "event_id": "evt-1003",
+    "event_type": "email.received",
+    "occurred_at": "2026-12-01T10:00:00Z",
+    "data": {
+      "message_id": "msg-1003",
+      "from": "purchasing@globex.example",
+      "subject": "Purchase order",
+      "body_text": "Purchase Order: PO-20077\nSupplier: Globex Industrial\nItems:\n- SKU GX-CABLE-2 | Copper cable 2mm | qty 1,200 | unit Meters | price 1.35\n- SKU GX-CLIP-10 | Cable clip, box of 100 | qty 4 | unit boxes | price 6.50"
+    }
+  },
+  "expected": {
+    "http_status": 202,
+    "code": "staged",
+    "worker_status": "order_created"
+  }
+}

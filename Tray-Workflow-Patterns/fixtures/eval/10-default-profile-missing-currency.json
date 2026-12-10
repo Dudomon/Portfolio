@@ -1,0 +1,62 @@
+{
+  "name": "10-default-profile-missing-currency",
+  "description": "Unknown sender, no currency in the document: the default profile has no currency fallback, so the re-check rejects the order.",
+  "sender_domain": "unknown-supplier.example",
+  "received_at": "2026-12-01T10:00:00Z",
+  "document": "PO Number: PO-30001\nSupplier: Initech Parts\nShip to: Riverside Main Warehouse\nItems:\n- SKU IN-1 | Stapler | qty 5 | unit each | price 9.99",
+  "model_output": {
+    "po_number": {
+      "value": "PO-30001",
+      "source": "PO Number: PO-30001"
+    },
+    "supplier_name": {
+      "value": "Initech Parts",
+      "source": "Supplier: Initech Parts"
+    },
+    "currency": {
+      "value": null,
+      "source": null
+    },
+    "requested_delivery_date": {
+      "value": null,
+      "source": null
+    },
+    "ship_to": {
+      "value": "Riverside Main Warehouse",
+      "source": "Ship to: Riverside Main Warehouse"
+    },
+    "lines": [
+      {
+        "sku": {
+          "value": "IN-1",
+          "source": "SKU IN-1 | Stapler | qty 5 | unit each | price 9.99"
+        },
+        "description": {
+          "value": "Stapler",
+          "source": "SKU IN-1 | Stapler | qty 5 | unit each | price 9.99"
+        },
+        "quantity": {
+          "value": "5",
+          "source": "SKU IN-1 | Stapler | qty 5 | unit each | price 9.99"
+        },
+        "unit_of_measure": {
+          "value": "each",
+          "source": "SKU IN-1 | Stapler | qty 5 | unit each | price 9.99"
+        },
+        "unit_price": {
+          "value": "9.99",
+          "source": "SKU IN-1 | Stapler | qty 5 | unit each | price 9.99"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "valid": true,
+    "enrichment": {
+      "valid": false,
+      "errors_include": [
+        "currency is missing or not accepted by the destination after enrichment."
+      ]
+    }
+  }
+}

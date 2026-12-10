@@ -1,0 +1,582 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "b0164d8f-378e-5002-8374-1e6875f5325b",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "092b2eac-fde8-5150-8478-fd6575cc5619",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "f2f5b842-1b1f-55f6-95ae-26a1622f9df4",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Intake - Webhook Listener",
+      "description": "Receives Acme Supply email events, checks the shared-secret header, validates the payload, durably stages email.received as a queue unit (upsert that never overwrites work in progress), records email.bounced, and replies 202/400/401/503 with a stable body.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "branch-1",
+          "type": "branch",
+          "content": {
+            "branch1": [
+              {
+                "name": "storage-1",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "script-2",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "boolean-condition-1",
+                "type": "branch",
+                "content": {
+                  "true": [
+                    {
+                      "name": "storage-2",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "boolean-condition-2",
+                      "type": "branch",
+                      "content": {
+                        "true": [
+                          {
+                            "name": "storage-3",
+                            "type": "normal",
+                            "content": {}
+                          }
+                        ],
+                        "false": []
+                      }
+                    }
+                  ],
+                  "false": []
+                }
+              }
+            ],
+            "branch2": [
+              {
+                "name": "call-workflow-1",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "__default__": []
+          }
+        },
+        {
+          "name": "trigger-reply-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Email Event",
+          "connector": {
+            "name": "webhook",
+            "version": "2.3"
+          },
+          "operation": "webhook_with_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "allow_cors": {
+              "type": "boolean",
+              "value": false
+            },
+            "token": {
+              "type": "jsonpath",
+              "value": "$.config.intake_csrf_token"
+            }
+          }
+        },
+        "script-1": {
+          "title": "Verify Secret And Validate Event",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "headers"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.headers",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "body"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.body",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "expected_secret"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.intake_shared_secret",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script authenticates an inbound Acme Supply event with a shared\n * secret header, validates the payload shape, and decides the HTTP reply\n * (202 / 400 / 401 / 503) and the downstream route.\n *\n * DESCRIPTION:\n * 0) Fails closed when the expected secret is not configured (503).\n * 1) Compares the x-acme-intake-secret header in constant time (401).\n * 2) Validates the envelope and the per-event-type data (400).\n * 3) Builds the accepted reply (202), the normalized email and queue unit\n *    ID for email.received, and the alert entry for email.bounced. For\n *    email.received the staging step may refine the 202 reply.\n *\n * EXTERNAL USAGE:\n * - input.headers / input.body: the sender's request; they decide the reply\n *   status and whether any downstream workflow is called.\n *\n * EXPECTED INPUT:\n * - input.headers: object, webhook request headers.\n * - input.body: object, webhook request body.\n * - input.expected_secret: string, Config Data intake_shared_secret.\n *\n * OUTPUT:\n * - \"http_status\": number, 202 | 400 | 401 | 503.\n * - \"reply_body\": object, stable keys: status, code, message, event_id,\n *   correlation_id, errors.\n * - \"route\": string, \"email.received\" | \"email.bounced\" | \"none\".\n * - \"correlation_id\": string.\n * - \"unit_id\": string, queue unit identity (\"email-\" + message_id).\n * - \"email\": object, normalized email (empty values unless routed).\n * - \"bounce_alert\": object, error contract (empty values unless routed).\n * -----------------------------------------------------------\n */\n\nconst SECRET_HEADER = \"x-acme-intake-secret\";\nconst CORRELATION_HEADER = \"x-correlation-id\";\nconst SUPPORTED_EVENT_TYPES = [\"email.received\", \"email.bounced\"];\nconst IDENTIFIER_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;\nconst EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst MAX_BODY_TEXT_LENGTH = 20000;\n// Demo-only fault controls, forwarded to the mock provider. Unknown values\n// fall back to the first (no fault) entry.\nconst TEST_CONTROLS = {\n  \"llm_behavior\": [\"faithful\", \"needs_repair\", \"always_invalid\"],\n  \"llm_fault\": [\"none\", \"server_error_once\", \"delay\", \"malformed\"],\n  \"reference_fault\": [\"none\", \"server_error_once\"],\n  \"create_fault\": [\"none\", \"rate_limited_once\", \"server_error\", \"delay\", \"lost_response\", \"malformed\", \"reject\"],\n  \"reconcile_lookup_fault\": [\"none\", \"server_error\"],\n};\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction lowerCaseHeaders(raw_headers) {\n  const headers = {};\n  if (!isPlainObject(raw_headers)) return headers;\n  for (const header_name of Object.keys(raw_headers)) {\n    headers[header_name.toLowerCase()] = raw_headers[header_name];\n  }\n  return headers;\n}\n\n// Compares every character even after a mismatch so the comparison time\n// does not reveal how much of the secret was right.\nfunction secretsMatch(provided, expected) {\n  const max_length = Math.max(provided.length, expected.length);\n  let difference = provided.length === expected.length ? 0 : 1;\n  for (let index = 0; index < max_length; index += 1) {\n    const provided_code = index < provided.length ? provided.charCodeAt(index) : 0;\n    const expected_code = index < expected.length ? expected.charCodeAt(index) : 0;\n    difference |= provided_code ^ expected_code;\n  }\n  return difference === 0;\n}\n\nfunction isIsoTimestamp(value) {\n  if (!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$/.test(value)) return false;\n  return !Number.isNaN(Date.parse(value));\n}\n\nfunction normalizeControls(raw_controls) {\n  const controls = isPlainObject(raw_controls) ? raw_controls : {};\n  const normalized = {};\n  for (const control_name of Object.keys(TEST_CONTROLS)) {\n    const allowed_values = TEST_CONTROLS[control_name];\n    const requested = normalizeString(controls[control_name]);\n    normalized[control_name] = allowed_values.includes(requested) ? requested : allowed_values[0];\n  }\n  return normalized;\n}\n\nfunction emptyEmail() {\n  return {\n    \"event_id\": \"\",\n    \"message_id\": \"\",\n    \"from\": \"\",\n    \"subject\": \"\",\n    \"body_text\": \"\",\n    \"received_at\": \"\",\n    \"sender_domain\": \"\",\n    \"test_controls\": normalizeControls({}),\n  };\n}\n\nfunction emptyAlert() {\n  return {\n    \"source_workflow\": \"[DEMO] Intake - Webhook Listener\",\n    \"stage\": \"\",\n    \"error_type\": \"\",\n    \"service\": \"\",\n    \"operation\": \"\",\n    \"status_code\": 0,\n    \"provider_message\": \"\",\n    \"summary\": \"\",\n    \"business_reference\": \"\",\n    \"correlation_id\": \"\",\n    \"severity\": \"warning\",\n    \"do_not_replay\": false,\n    \"details\": {},\n  };\n}\n\nfunction buildOutput() {\n  return {\n    \"http_status\": 503,\n    \"reply_body\": {\n      \"status\": \"rejected\",\n      \"code\": \"intake_misconfigured\",\n      \"message\": \"\",\n      \"event_id\": \"\",\n      \"correlation_id\": \"\",\n      \"unit_id\": \"\",\n      \"errors\": [],\n    },\n    \"route\": \"none\",\n    \"correlation_id\": \"\",\n    \"unit_id\": \"\",\n    \"email\": emptyEmail(),\n    \"bounce_alert\": emptyAlert(),\n  };\n}\n\nfunction reject(output, http_status, code, message, errors) {\n  output.http_status = http_status;\n  output.reply_body.status = \"rejected\";\n  output.reply_body.code = code;\n  output.reply_body.message = message;\n  output.reply_body.errors = errors;\n  output.route = \"none\";\n  return output;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\n// ----------------------------\n// Payload Validation\n// Returns a list of { field, issue }; empty means valid.\n// ----------------------------\n\nfunction validateEnvelope(body) {\n  const errors = [];\n  if (!IDENTIFIER_PATTERN.test(normalizeString(body.event_id))) {\n    errors.push({ \"field\": \"event_id\", \"issue\": \"must be 1-128 characters of letters, digits, '.', '_', ':' or '-'\" });\n  }\n  if (!SUPPORTED_EVENT_TYPES.includes(normalizeString(body.event_type))) {\n    errors.push({ \"field\": \"event_type\", \"issue\": \"must be one of \" + SUPPORTED_EVENT_TYPES.join(\", \") });\n  }\n  if (!isIsoTimestamp(normalizeString(body.occurred_at))) {\n    errors.push({ \"field\": \"occurred_at\", \"issue\": \"must be an ISO 8601 timestamp with a time zone\" });\n  }\n  if (!isPlainObject(body.data)) {\n    errors.push({ \"field\": \"data\", \"issue\": \"must be an object\" });\n  }\n  return errors;\n}\n\nfunction validateEmailReceived(data) {\n  const errors = [];\n  if (!IDENTIFIER_PATTERN.test(normalizeString(data.message_id))) {\n    errors.push({ \"field\": \"data.message_id\", \"issue\": \"is required (1-128 safe characters)\" });\n  }\n  if (!EMAIL_PATTERN.test(normalizeString(data.from))) {\n    errors.push({ \"field\": \"data.from\", \"issue\": \"must be an email address\" });\n  }\n  if (typeof data.subject !== \"string\") {\n    errors.push({ \"field\": \"data.subject\", \"issue\": \"must be a string\" });\n  }\n  const body_text = normalizeString(data.body_text);\n  if (body_text === \"\") {\n    errors.push({ \"field\": \"data.body_text\", \"issue\": \"must be a non-empty string\" });\n  } else if (body_text.length > MAX_BODY_TEXT_LENGTH) {\n    errors.push({ \"field\": \"data.body_text\", \"issue\": \"must be at most \" + String(MAX_BODY_TEXT_LENGTH) + \" characters\" });\n  }\n  return errors;\n}\n\nfunction validateEmailBounced(data) {\n  const errors = [];\n  if (!IDENTIFIER_PATTERN.test(normalizeString(data.message_id))) {\n    errors.push({ \"field\": \"data.message_id\", \"issue\": \"is required (1-128 safe characters)\" });\n  }\n  if (normalizeString(data.reason) === \"\") {\n    errors.push({ \"field\": \"data.reason\", \"issue\": \"must be a non-empty string\" });\n  }\n  return errors;\n}\n\n// ----------------------------\n// END: Payload Validation\n// ----------------------------\n\nexports.step = function (input) {\n  const output = buildOutput();\n\n  try {\n    // ----------------------------\n    // Configuration\n    // ----------------------------\n    const expected_secret = normalizeString(input.expected_secret);\n    if (expected_secret === \"\") {\n      return reject(output, 503, \"intake_misconfigured\", \"Intake is not configured to accept events.\", []);\n    }\n\n    // ----------------------------\n    // Shared-Secret Check\n    // ----------------------------\n    const headers = lowerCaseHeaders(input.headers);\n    const provided_secret = normalizeString(headers[SECRET_HEADER]);\n    if (provided_secret === \"\" || !secretsMatch(provided_secret, expected_secret)) {\n      return reject(output, 401, \"unauthorized\", \"Missing or invalid \" + SECRET_HEADER + \" header.\", []);\n    }\n\n    // ----------------------------\n    // Payload Validation\n    // ----------------------------\n    const body = isPlainObject(input.body) ? input.body : {};\n    let errors = validateEnvelope(body);\n    const event_type = normalizeString(body.event_type);\n    const data = isPlainObject(body.data) ? body.data : {};\n    if (errors.length === 0 && event_type === \"email.received\") errors = validateEmailReceived(data);\n    if (errors.length === 0 && event_type === \"email.bounced\") errors = validateEmailBounced(data);\n\n    const event_id = normalizeString(body.event_id);\n    output.reply_body.event_id = IDENTIFIER_PATTERN.test(event_id) ? event_id : \"\";\n\n    if (errors.length > 0) {\n      return reject(output, 400, \"invalid_payload\", \"Payload failed validation.\", errors);\n    }\n\n    // ----------------------------\n    // Accepted Event\n    // The correlation ID is the sender's header when it is well formed,\n    // otherwise it is derived from the event ID (same event, same trace).\n    // ----------------------------\n    const header_correlation = normalizeString(headers[CORRELATION_HEADER]);\n    const correlation_id = IDENTIFIER_PATTERN.test(header_correlation) ? header_correlation : \"intake-\" + event_id;\n\n    output.http_status = 202;\n    output.route = event_type;\n    output.correlation_id = correlation_id;\n    output.reply_body = {\n      \"status\": \"accepted\",\n      \"code\": \"accepted\",\n      \"message\": \"Event accepted for processing.\",\n      \"event_id\": event_id,\n      \"correlation_id\": correlation_id,\n      \"unit_id\": \"\",\n      \"errors\": [],\n    };\n\n    if (event_type === \"email.received\") {\n      const from_address = normalizeString(data.from).toLowerCase();\n      output.unit_id = \"email-\" + normalizeString(data.message_id);\n      output.reply_body.unit_id = output.unit_id;\n      output.email = {\n        \"event_id\": event_id,\n        \"message_id\": normalizeString(data.message_id),\n        \"from\": from_address,\n        \"subject\": normalizeString(data.subject),\n        \"body_text\": normalizeString(data.body_text),\n        \"received_at\": normalizeString(body.occurred_at),\n        \"sender_domain\": from_address.slice(from_address.indexOf(\"@\") + 1),\n        \"test_controls\": normalizeControls(data.test_controls),\n      };\n    }\n\n    if (event_type === \"email.bounced\") {\n      output.bounce_alert = {\n        \"source_workflow\": \"[DEMO] Intake - Webhook Listener\",\n        \"stage\": \"email_bounce\",\n        \"error_type\": \"delivery_failure\",\n        \"service\": \"Acme outbound email\",\n        \"operation\": \"email delivery\",\n        \"status_code\": 0,\n        \"provider_message\": normalizeString(data.reason),\n        \"summary\": \"Outbound email bounced.\",\n        \"business_reference\": normalizeString(data.message_id),\n        \"correlation_id\": correlation_id,\n        \"severity\": \"warning\",\n        \"do_not_replay\": false,\n        \"details\": {},\n      };\n    }\n\n    return output;\n  } catch {\n    return reject(output, 503, \"intake_failure\", \"Intake could not process the event.\", []);\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Constant-time shared-secret check, payload validation, reply and route decision."
+        },
+        "branch-1": {
+          "title": "Route By Event Type",
+          "connector": {
+            "name": "branch",
+            "version": "1.3"
+          },
+          "operation": "simple",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.route"
+            },
+            "branches": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value": {
+                      "type": "string",
+                      "value": "email.received"
+                    },
+                    "label": {
+                      "type": "string",
+                      "value": "Email received"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "value": {
+                      "type": "string",
+                      "value": "email.bounced"
+                    },
+                    "label": {
+                      "type": "string",
+                      "value": "Email bounced"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "storage-1": {
+          "title": "Read Queue Unit",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.script-1.result.unit_id}"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {}
+            }
+          },
+          "description": "Reads the unit. Writers: this workflow, Queue - Replay Unit and Queue - Supervisor https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__QUEUE_SUPERVISOR/edit"
+        },
+        "script-2": {
+          "title": "Stage Unit (Upsert)",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "existing_unit"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-1.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "unit_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.unit_id"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "email"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.email"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "correlation_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.correlation_id"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reply_body"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.reply_body"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script stages an accepted email as a queue unit (upsert) and\n * decides the final 202 reply. It never overwrites a unit that is in\n * progress or already finalized.\n *\n * DESCRIPTION:\n * 0) No stored unit: create it as \"staged\" (is_new, index append needed).\n * 1) Stored unit still \"staged\": replace its payload with the newer event.\n * 2) Any other status (in_progress, done, failed_*, needs_review): leave\n *    the unit untouched; replay goes through the Replay Unit workflow.\n * 3) The reply code says which of these happened.\n *\n * EXTERNAL USAGE:\n * - input.existing_unit: Project storage value written by Intake,\n *   Queue - Supervisor and Queue - Replay Unit.\n *\n * EXPECTED INPUT:\n * - input.existing_unit: object, stored unit or {}.\n * - input.unit_id: string.\n * - input.email: object, normalized email.\n * - input.correlation_id: string.\n * - input.reply_body: object, accepted reply built by the previous step.\n *\n * OUTPUT:\n * - \"should_write\": boolean, store \"unit\".\n * - \"is_new\": boolean, append unit_id to the queue index.\n * - \"unit\": object, the unit to store.\n * - \"http_status\": number, always 202.\n * - \"reply_body\": object, same keys as every intake reply.\n * -----------------------------------------------------------\n */\n\nconst MAX_HISTORY = 20;\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction appendHistory(history, entry) {\n  const updated = Array.isArray(history) ? history.concat([entry]) : [entry];\n  return updated.slice(Math.max(0, updated.length - MAX_HISTORY));\n}\n\nfunction buildNewUnit(unit_id, email, correlation_id, now_iso) {\n  return {\n    \"unit_id\": unit_id,\n    \"status\": \"staged\",\n    \"payload\": { \"email\": email },\n    \"correlation_id\": correlation_id,\n    \"attempts\": 0,\n    \"claim_id\": \"\",\n    \"claimed_at\": \"\",\n    \"result\": {},\n    \"created_at\": now_iso,\n    \"updated_at\": now_iso,\n    \"history\": [{ \"at\": now_iso, \"event\": \"staged\", \"event_id\": normalizeString(email.event_id) }],\n  };\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const now_iso = new Date().toISOString();\n  const unit_id = normalizeString(input.unit_id);\n  const email = isPlainObject(input.email) ? input.email : {};\n  const correlation_id = normalizeString(input.correlation_id);\n  const reply_body = Object.assign({\n    \"status\": \"accepted\", \"code\": \"accepted\", \"message\": \"\", \"event_id\": \"\", \"correlation_id\": correlation_id, \"unit_id\": unit_id, \"errors\": [],\n  }, isPlainObject(input.reply_body) ? input.reply_body : {});\n\n  const output = {\n    \"should_write\": false,\n    \"is_new\": false,\n    \"unit\": {},\n    \"http_status\": 202,\n    \"reply_body\": reply_body,\n  };\n\n  const existing = isPlainObject(input.existing_unit) ? input.existing_unit : {};\n  const existing_status = normalizeString(existing.status);\n\n  if (normalizeString(existing.unit_id) === \"\") {\n    output.should_write = true;\n    output.is_new = true;\n    output.unit = buildNewUnit(unit_id, email, correlation_id, now_iso);\n    output.reply_body.code = \"staged\";\n    output.reply_body.message = \"Event staged for processing.\";\n    return output;\n  }\n\n  if (existing_status === \"staged\") {\n    output.should_write = true;\n    output.unit = Object.assign({}, existing, {\n      \"payload\": { \"email\": email },\n      \"correlation_id\": correlation_id,\n      \"updated_at\": now_iso,\n      \"history\": appendHistory(existing.history, { \"at\": now_iso, \"event\": \"restaged\", \"event_id\": normalizeString(email.event_id) }),\n    });\n    output.reply_body.code = \"restaged\";\n    output.reply_body.message = \"Event replaced the pending unit.\";\n    return output;\n  }\n\n  output.unit = existing;\n  output.reply_body.code = existing_status === \"in_progress\" ? \"already_in_progress\" : \"already_handled\";\n  output.reply_body.message = \"Unit is \" + (existing_status || \"in an unknown state\") + \"; the event was not applied.\";\n  return output;\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Creates or refreshes a staged unit; never touches in-progress or finalized units."
+        },
+        "boolean-condition-1": {
+          "title": "Unit Changed?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.should_write"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-2": {
+          "title": "Write Queue Unit",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.script-1.result.unit_id}"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-2.result.unit"
+            }
+          },
+          "description": "Stores the staged unit."
+        },
+        "boolean-condition-2": {
+          "title": "New Unit?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.is_new"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-3": {
+          "title": "Append Unit To Queue Index",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "append_to_list",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_index"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.unit_id"
+            },
+            "create_if_missing": {
+              "type": "boolean",
+              "value": true
+            }
+          },
+          "description": "Adds the new unit ID to the queue index read by the supervisor."
+        },
+        "call-workflow-1": {
+          "title": "Record Bounce",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "error": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.bounce_alert"
+                },
+                "caller_execution_log_url": {
+                  "type": "jsonpath",
+                  "value": "$.env.execution_log_url"
+                }
+              }
+            }
+          },
+          "description": "Hands the error contract to the single Ops record builder: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER/edit"
+        },
+        "trigger-reply-1": {
+          "title": "Reply To Sender",
+          "connector": {
+            "name": "trigger-reply",
+            "version": "1.1"
+          },
+          "operation": "trigger-reply",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "status": {
+              "type": "jsonpath",
+              "value": "$.steps.script-2.result.http_status",
+              "fallback": {
+                "type": "jsonpath",
+                "value": "$.steps.script-1.result.http_status"
+              }
+            },
+            "body": {
+              "type": "jsonpath",
+              "value": "$.steps.script-2.result.reply_body",
+              "fallback": {
+                "type": "jsonpath",
+                "value": "$.steps.script-1.result.reply_body"
+              }
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": [
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER",
+          "name": "[DEMO] Ops - Error Handler And Alert"
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

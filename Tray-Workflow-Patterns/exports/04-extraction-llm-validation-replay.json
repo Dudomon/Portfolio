@@ -1,0 +1,1151 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "f041b52f-a6e7-56f0-a748-449344d89153",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "658b00dc-ba85-53ea-8d29-de06d786ade6",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "62fde1b5-3ed9-549b-9ced-051751a62f2e",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Extraction - LLM With Validation And Replay",
+      "description": "Callable queue worker. Copy-only LLM extraction, deterministic grounding/mapping validation against the destination's lists, one bounded self-repair, rule-driven profile enrichment re-checked by code, model lifecycle handling, then order creation with reconciliation. Returns one stable result.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "call-workflow-1",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "call-workflow-2",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "script-2",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "boolean-condition-2",
+                "type": "branch",
+                "content": {
+                  "true": [
+                    {
+                      "name": "call-workflow-3",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "script-3",
+                      "type": "normal",
+                      "content": {}
+                    }
+                  ],
+                  "false": []
+                }
+              },
+              {
+                "name": "boolean-condition-3",
+                "type": "branch",
+                "content": {
+                  "true": [
+                    {
+                      "name": "script-4",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "boolean-condition-4",
+                      "type": "branch",
+                      "content": {
+                        "true": [
+                          {
+                            "name": "call-workflow-4",
+                            "type": "normal",
+                            "content": {}
+                          }
+                        ],
+                        "false": []
+                      }
+                    }
+                  ],
+                  "false": []
+                }
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "script-5",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-5",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "call-workflow-5",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "callable-workflow-response-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Queue Unit",
+          "connector": {
+            "name": "callable-trigger",
+            "version": "2.0"
+          },
+          "operation": "trigger_and_respond",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "script-1": {
+          "title": "Prepare Extraction",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "worker_input"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "model"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.llm_model",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "fallback_model"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.llm_fallback_model",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script checks that one queue unit can be extracted and builds the\n * copy-only extraction prompt, the first LLM request and the reference\n * data request.\n *\n * DESCRIPTION:\n * 0) Validates the worker input (unit, claim, email body).\n * 1) Validates the model names from Config Data (llm_model and\n *    llm_fallback_model). Switching models is a config change only.\n * 2) Builds the prompt: copy values verbatim, quote the source line,\n *    return null for anything not in the document, JSON only.\n * 3) Builds attempt 1 and the reference.list request; forwards the demo\n *    fault controls to the mock provider.\n *\n * EXTERNAL USAGE:\n * - None (the email was validated by the intake).\n *\n * EXPECTED INPUT:\n * - input.worker_input: object { unit_id, claim_id, correlation_id, email }.\n * - input.model: string, Config Data llm_model.\n * - input.fallback_model: string, Config Data llm_fallback_model.\n *\n * OUTPUT:\n * - \"should_continue\": boolean.\n * - \"stop_status\": string, worker status when not continuing.\n * - \"message\": string.\n * - \"unit_id\", \"claim_id\", \"correlation_id\": string.\n * - \"document_text\": string, the only text values may come from.\n * - \"sender_domain\": string, selects the enrichment profile.\n * - \"received_at\": string, ISO timestamp of the email.\n * - \"model\", \"fallback_model\": string.\n * - \"base_prompt\": string.\n * - \"llm_request\": object, attempt 1 body.\n * - \"reference_request\": object, reference.list body.\n * - \"controls\": object, demo fault controls for the order stage.\n * -----------------------------------------------------------\n */\n\nconst MODEL_PATTERN = /^[a-z0-9][a-z0-9.-]{1,63}$/;\nconst DOCUMENT_START = \"<<<DOCUMENT\";\nconst DOCUMENT_END = \"DOCUMENT>>>\";\n\nconst PROMPT_RULES = [\n  \"You copy purchase-order fields out of the document below.\",\n  \"Rules:\",\n  \"1. Copy every value exactly as written in the document. Do not correct, complete, translate, convert or reformat it.\",\n  \"2. For every value also return \\\"source\\\": the complete document line the value was copied from.\",\n  \"3. If a field is not in the document, return {\\\"value\\\": null, \\\"source\\\": null}. Never guess or infer.\",\n  \"4. Return one JSON object only: no prose, no code fences.\",\n  \"Shape: {\\\"po_number\\\": F, \\\"supplier_name\\\": F, \\\"currency\\\": F, \\\"requested_delivery_date\\\": F, \\\"ship_to\\\": F,\",\n  \"  \\\"lines\\\": [{\\\"sku\\\": F, \\\"description\\\": F, \\\"quantity\\\": F, \\\"unit_of_measure\\\": F, \\\"unit_price\\\": F}]}\",\n  \"where F is {\\\"value\\\": string or null, \\\"source\\\": string or null}.\",\n].join(\"\\n\");\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction buildPrompt(document_text) {\n  return PROMPT_RULES + \"\\n\\n\" + DOCUMENT_START + \"\\n\" + document_text + \"\\n\" + DOCUMENT_END;\n}\n\nfunction stop(output, stop_status, message) {\n  output.should_continue = false;\n  output.stop_status = stop_status;\n  output.message = message;\n  output.llm_request = {};\n  output.reference_request = {};\n  return output;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const worker_input = isPlainObject(input.worker_input) ? input.worker_input : {};\n  const email = isPlainObject(worker_input.email) ? worker_input.email : {};\n  const controls = isPlainObject(email.test_controls) ? email.test_controls : {};\n  const output = {\n    \"should_continue\": true,\n    \"stop_status\": \"\",\n    \"message\": \"\",\n    \"unit_id\": normalizeString(worker_input.unit_id),\n    \"claim_id\": normalizeString(worker_input.claim_id),\n    \"correlation_id\": normalizeString(worker_input.correlation_id),\n    \"document_text\": normalizeString(email.body_text),\n    \"sender_domain\": normalizeString(email.sender_domain).toLowerCase(),\n    \"received_at\": normalizeString(email.received_at),\n    \"model\": normalizeString(input.model),\n    \"fallback_model\": normalizeString(input.fallback_model),\n    \"base_prompt\": \"\",\n    \"llm_request\": {},\n    \"reference_request\": {},\n    \"controls\": {\n      \"create_fault\": normalizeString(controls.create_fault) || \"none\",\n      \"reconcile_lookup_fault\": normalizeString(controls.reconcile_lookup_fault) || \"none\",\n    },\n  };\n\n  try {\n    // ----------------------------\n    // Worker Input\n    // ----------------------------\n    if (output.unit_id === \"\" || output.claim_id === \"\" || output.correlation_id === \"\") {\n      return stop(output, \"technical_failure\", \"Worker input is missing unit_id, claim_id or correlation_id.\");\n    }\n    if (output.document_text === \"\") {\n      return stop(output, \"invalid_data\", \"Email body is empty; there is nothing to extract.\");\n    }\n    if (Number.isNaN(Date.parse(output.received_at))) {\n      return stop(output, \"technical_failure\", \"Worker input has no valid received_at timestamp.\");\n    }\n\n    // ----------------------------\n    // Model Configuration\n    // ----------------------------\n    if (!MODEL_PATTERN.test(output.model)) {\n      return stop(output, \"technical_failure\", \"Config llm_model is missing or malformed.\");\n    }\n    if (!MODEL_PATTERN.test(output.fallback_model)) {\n      return stop(output, \"technical_failure\", \"Config llm_fallback_model is missing or malformed.\");\n    }\n\n    // ----------------------------\n    // Requests\n    // ----------------------------\n    output.base_prompt = buildPrompt(output.document_text);\n    output.llm_request = {\n      \"action\": \"llm.extract\",\n      \"model\": output.model,\n      \"attempt\": 1,\n      \"prompt\": output.base_prompt,\n      \"behavior\": normalizeString(controls.llm_behavior) || \"faithful\",\n      \"fault\": normalizeString(controls.llm_fault) || \"none\",\n      \"request_key\": output.correlation_id + \":llm:1\",\n    };\n    output.reference_request = {\n      \"action\": \"reference.list\",\n      \"fault\": normalizeString(controls.reference_fault) || \"none\",\n      \"request_key\": output.correlation_id + \":reference\",\n    };\n    output.message = \"Ready to extract with \" + output.model + \".\";\n    return output;\n  } catch {\n    return stop(output, \"technical_failure\", \"Unexpected failure while preparing the extraction.\");\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Worker input and model config checks; copy-only prompt; attempt 1 and reference requests."
+        },
+        "boolean-condition-1": {
+          "title": "Ready To Extract?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_continue"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-1": {
+          "title": "Fetch Destination Reference Lists",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "reference.list"
+                },
+                "body": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.reference_request"
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.unit_id"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.correlation_id"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls reference.list through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "call-workflow-2": {
+          "title": "Ask Model (Attempt 1)",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "llm.extract"
+                },
+                "body": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.llm_request"
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.unit_id"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.correlation_id"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls llm.extract through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "script-2": {
+          "title": "Validate And Ground (Attempt 1)",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "llm_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-2.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reference_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "document_text"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.document_text"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "sent_request"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.llm_request"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "base_prompt"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.base_prompt"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "fallback_model"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.fallback_model"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script is the deterministic gate after the model: it checks the\n * model lifecycle, grounds every extracted value in the source document,\n * converts values with code, maps enum values to the destination's own\n * lists, and plans at most one self-repair replay.\n * The same body runs for attempt 1 and for the single repair attempt.\n *\n * DESCRIPTION:\n * 0) Lifecycle: a retired/unknown model stops with the provider's message;\n *    a deprecation warning is passed on; other provider failures stop.\n * 1) Parses the answer; text outside the JSON object is an error.\n * 2) Grounding: each non-null value's \"source\" must occur in the document\n *    and the value must occur, whole-word, inside its source. A value the\n *    model \"improved\" is rejected, never kept.\n * 3) Conversion by code: PO number, quantity, price, date (ambiguous\n *    numeric dates are rejected).\n * 4) Enum mapping: normalize case, punctuation and spacing, then look the\n *    whole string up in a mapping table; the code must also be in the\n *    destination's list. Unknown values are rejected with their original\n *    text and are never guessed.\n * 5) Repair: if attempt 1 has data errors, build one replay request with\n *    the errors appended. Attempt 2 never repairs again.\n *\n * EXTERNAL USAGE:\n * - input.llm_contract: shared hop contract for llm.extract (model answer,\n *   provider status, deprecation warnings).\n * - input.reference_contract: shared hop contract for reference.list\n *   (destination units, currencies, sites).\n *\n * EXPECTED INPUT:\n * - input.llm_contract: object.\n * - input.reference_contract: object.\n * - input.document_text: string.\n * - input.sent_request: object, the llm.extract body of this attempt.\n * - input.base_prompt: string.\n * - input.fallback_model: string.\n *\n * OUTPUT:\n * - \"attempt\": number.\n * - \"valid\": boolean.\n * - \"stop_reason\": string, \"\" | \"model_retired\" | \"provider_failed\" |\n *   \"reference_failed\" | \"invalid_data\".\n * - \"provider_classification\": string, hop classification when stopped.\n * - \"needs_repair\": boolean.\n * - \"repair_request\": object, replay body (empty unless needs_repair).\n * - \"errors\": array of strings.\n * - \"extraction\": object, typed and grounded values (empty unless valid).\n * - \"lifecycle\": object { model, status, provider_message, fallback_model }.\n * -----------------------------------------------------------\n */\n\nconst MAX_ATTEMPTS = 2;\nconst REPLAY_MARKER = \"VALIDATION ERRORS FROM PREVIOUS ATTEMPT\";\nconst SINGLE_FIELDS = [\"po_number\", \"supplier_name\", \"currency\", \"requested_delivery_date\", \"ship_to\"];\nconst LINE_FIELDS = [\"sku\", \"description\", \"quantity\", \"unit_of_measure\", \"unit_price\"];\nconst REQUIRED_SINGLE_FIELDS = [\"po_number\", \"supplier_name\"];\nconst REQUIRED_LINE_FIELDS = [\"sku\", \"quantity\", \"unit_of_measure\", \"unit_price\"];\nconst MONTHS = {\n  \"jan\": 1, \"january\": 1, \"feb\": 2, \"february\": 2, \"mar\": 3, \"march\": 3, \"apr\": 4, \"april\": 4,\n  \"may\": 5, \"jun\": 6, \"june\": 6, \"jul\": 7, \"july\": 7, \"aug\": 8, \"august\": 8,\n  \"sep\": 9, \"sept\": 9, \"september\": 9, \"oct\": 10, \"october\": 10, \"nov\": 11, \"november\": 11,\n  \"dec\": 12, \"december\": 12,\n};\n\n// Mapping tables: normalized source text -> destination code. Versioned\n// with the code and covered by the offline evaluation set.\nconst UNIT_MAPPING = {\n  \"ea\": \"EA\", \"each\": \"EA\", \"pc\": \"EA\", \"pcs\": \"EA\", \"piece\": \"EA\", \"pieces\": \"EA\", \"unit\": \"EA\", \"units\": \"EA\",\n  \"bx\": \"BX\", \"box\": \"BX\", \"boxes\": \"BX\",\n  \"cs\": \"CS\", \"case\": \"CS\", \"cases\": \"CS\",\n  \"kg\": \"KG\", \"kgs\": \"KG\", \"kilo\": \"KG\", \"kilos\": \"KG\", \"kilogram\": \"KG\", \"kilograms\": \"KG\",\n  \"m\": \"M\", \"meter\": \"M\", \"meters\": \"M\", \"metre\": \"M\", \"metres\": \"M\",\n  \"l\": \"L\", \"liter\": \"L\", \"liters\": \"L\", \"litre\": \"L\", \"litres\": \"L\",\n};\nconst CURRENCY_MAPPING = {\n  \"usd\": \"USD\", \"us dollar\": \"USD\", \"us dollars\": \"USD\", \"us$\": \"USD\",\n  \"eur\": \"EUR\", \"euro\": \"EUR\", \"euros\": \"EUR\", \"€\": \"EUR\",\n  \"gbp\": \"GBP\", \"pound sterling\": \"GBP\", \"pounds sterling\": \"GBP\", \"£\": \"GBP\",\n};\nconst SITE_MAPPING = {\n  \"springfield dock 1\": \"SPR-DOCK-1\", \"dock 1 springfield\": \"SPR-DOCK-1\",\n  \"springfield dock 4\": \"SPR-DOCK-4\", \"dock 4 springfield\": \"SPR-DOCK-4\",\n  \"riverside main warehouse\": \"RIV-MAIN\", \"riverside main\": \"RIV-MAIN\",\n};\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction collapseWhitespace(text) {\n  return text.replace(/\\s+/g, \" \").trim();\n}\n\n// Case, punctuation and spacing only. Whole-string lookup happens after.\nfunction normalizeToken(text) {\n  return collapseWhitespace(text.toLowerCase().replace(/[.,;:()'\"\\-_/]/g, \" \"));\n}\n\nfunction isWordChar(character) {\n  return /[A-Za-z0-9]/.test(character);\n}\n\nfunction containsWhole(haystack, needle) {\n  let from_index = 0;\n  while (from_index <= haystack.length) {\n    const found = haystack.indexOf(needle, from_index);\n    if (found === -1) return false;\n    const before = found === 0 ? \"\" : haystack[found - 1];\n    const after = haystack[found + needle.length] || \"\";\n    const starts_clean = before === \"\" || !isWordChar(before) || !isWordChar(needle[0]);\n    const ends_clean = after === \"\" || !isWordChar(after) || !isWordChar(needle[needle.length - 1]);\n    if (starts_clean && ends_clean) return true;\n    from_index = found + 1;\n  }\n  return false;\n}\n\nfunction quote(text) {\n  return \"'\" + String(text).slice(0, 120) + \"'\";\n}\n\nfunction parseAnswer(output_text, errors) {\n  const trimmed = output_text.trim();\n  const first_brace = trimmed.indexOf(\"{\");\n  const last_brace = trimmed.lastIndexOf(\"}\");\n  if (first_brace === -1 || last_brace <= first_brace) {\n    errors.push(\"The answer does not contain a JSON object.\");\n    return null;\n  }\n  if (first_brace !== 0 || last_brace !== trimmed.length - 1) {\n    errors.push(\"The answer has text outside the JSON object; return the JSON object only.\");\n  }\n  try {\n    const parsed = JSON.parse(trimmed.slice(first_brace, last_brace + 1));\n    if (isPlainObject(parsed)) return parsed;\n    errors.push(\"The JSON value is not an object.\");\n    return null;\n  } catch {\n    errors.push(\"The answer is not valid JSON.\");\n    return null;\n  }\n}\n\n// Returns the value string, or null when absent. Records grounding errors.\nfunction groundedValue(raw_field, label, document_normalized, errors) {\n  if (!isPlainObject(raw_field)) {\n    errors.push(label + \" must be an object with value and source.\");\n    return null;\n  }\n  if (raw_field.value === null || raw_field.value === undefined) return null;\n  if (typeof raw_field.value !== \"string\" || typeof raw_field.source !== \"string\") {\n    errors.push(label + \" value and source must be strings (or both null).\");\n    return null;\n  }\n  const value = collapseWhitespace(raw_field.value);\n  const source = collapseWhitespace(raw_field.source);\n  if (value === \"\") return null;\n  if (source === \"\" || !document_normalized.includes(source)) {\n    errors.push(label + \" source \" + quote(raw_field.source) + \" does not appear in the document.\");\n    return null;\n  }\n  if (!containsWhole(source, value)) {\n    errors.push(label + \" value \" + quote(raw_field.value) + \" is not written in its source \" + quote(raw_field.source) + \"; copy values exactly.\");\n    return null;\n  }\n  return value;\n}\n\nfunction parseQuantity(text) {\n  if (!/^\\d{1,3}(,\\d{3})*$|^\\d+$/.test(text)) return null;\n  const quantity = Number(text.replace(/,/g, \"\"));\n  return Number.isInteger(quantity) && quantity > 0 && quantity <= 1000000 ? quantity : null;\n}\n\nfunction parsePrice(text) {\n  const stripped = text.replace(/^(US\\$|\\$|€|£|USD|EUR|GBP)\\s*/i, \"\");\n  if (!/^\\d+(\\.\\d{1,2})?$/.test(stripped)) return null;\n  return Number(stripped);\n}\n\nfunction isoDate(year, month, day) {\n  const date = new Date(Date.UTC(year, month - 1, day));\n  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;\n  return date.toISOString().slice(0, 10);\n}\n\nfunction parseDate(text) {\n  let match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(text);\n  if (match) return isoDate(Number(match[1]), Number(match[2]), Number(match[3]));\n  match = /^(\\d{1,2}) ([A-Za-z]+)\\.? (\\d{4})$/.exec(text);\n  if (match && MONTHS[match[2].toLowerCase()]) return isoDate(Number(match[3]), MONTHS[match[2].toLowerCase()], Number(match[1]));\n  match = /^([A-Za-z]+)\\.? (\\d{1,2}),? (\\d{4})$/.exec(text);\n  if (match && MONTHS[match[1].toLowerCase()]) return isoDate(Number(match[3]), MONTHS[match[1].toLowerCase()], Number(match[2]));\n  return null;\n}\n\nfunction mapEnum(text, mapping, destination_codes, label, errors) {\n  const code = mapping[normalizeToken(text)];\n  if (code === undefined) {\n    errors.push(label + \" \" + quote(text) + \" is not a known value; it was not mapped.\");\n    return \"\";\n  }\n  if (!destination_codes.includes(code)) {\n    errors.push(label + \" \" + quote(text) + \" maps to \" + code + \", which the destination does not accept.\");\n    return \"\";\n  }\n  return code;\n}\n\nfunction stringList(value) {\n  return Array.isArray(value) ? value.filter(function (item) { return typeof item === \"string\"; }) : [];\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\n// ----------------------------\n// Extraction Validation\n// ----------------------------\n\nfunction validateExtraction(answer, document_text, reference, errors) {\n  const document_normalized = collapseWhitespace(document_text);\n  const values = {};\n  for (const field_name of SINGLE_FIELDS) {\n    values[field_name] = groundedValue(answer[field_name], field_name, document_normalized, errors);\n  }\n  for (const field_name of REQUIRED_SINGLE_FIELDS) {\n    if (values[field_name] === null && isPlainObject(answer[field_name]) && answer[field_name].value === null) {\n      errors.push(field_name + \" is required but was not found in the document.\");\n    }\n  }\n\n  const extraction = {\n    \"po_number\": \"\",\n    \"supplier_name\": values.supplier_name || \"\",\n    \"currency\": \"\",\n    \"requested_delivery_date\": \"\",\n    \"ship_to_text\": values.ship_to || \"\",\n    \"ship_to_code\": \"\",\n    \"lines\": [],\n  };\n\n  if (values.po_number !== null) {\n    if (/^po-\\d{4,10}$/i.test(values.po_number)) extraction.po_number = values.po_number.toUpperCase();\n    else errors.push(\"po_number \" + quote(values.po_number) + \" is not a PO-<digits> number.\");\n  }\n  if (values.currency !== null) extraction.currency = mapEnum(values.currency, CURRENCY_MAPPING, reference.currencies, \"currency\", errors);\n  if (values.ship_to !== null) extraction.ship_to_code = mapEnum(values.ship_to, SITE_MAPPING, reference.sites, \"ship_to\", errors);\n  if (values.requested_delivery_date !== null) {\n    const parsed_date = parseDate(values.requested_delivery_date);\n    if (parsed_date === null) {\n      errors.push(\"requested_delivery_date \" + quote(values.requested_delivery_date) + \" is not an unambiguous date (use 2027-01-15 or 15 Jan 2027).\");\n    } else {\n      extraction.requested_delivery_date = parsed_date;\n    }\n  }\n\n  const raw_lines = Array.isArray(answer.lines) ? answer.lines : [];\n  if (raw_lines.length === 0) errors.push(\"lines must contain at least one item found in the document.\");\n  raw_lines.forEach(function (raw_line, index) {\n    const label = \"lines[\" + String(index) + \"]\";\n    if (!isPlainObject(raw_line)) {\n      errors.push(label + \" must be an object.\");\n      return;\n    }\n    const line_values = {};\n    for (const field_name of LINE_FIELDS) {\n      line_values[field_name] = groundedValue(raw_line[field_name], label + \".\" + field_name, document_normalized, errors);\n    }\n    for (const field_name of REQUIRED_LINE_FIELDS) {\n      if (line_values[field_name] === null && isPlainObject(raw_line[field_name]) && raw_line[field_name].value === null) {\n        errors.push(label + \".\" + field_name + \" is required but was not found in the document.\");\n      }\n    }\n    const line = { \"sku\": line_values.sku || \"\", \"description\": line_values.description || \"\", \"quantity\": 0, \"unit_code\": \"\", \"unit_source_text\": line_values.unit_of_measure || \"\", \"unit_price\": 0 };\n    if (line_values.quantity !== null) {\n      const quantity = parseQuantity(line_values.quantity);\n      if (quantity === null) errors.push(label + \".quantity \" + quote(line_values.quantity) + \" is not a positive whole number.\");\n      else line.quantity = quantity;\n    }\n    if (line_values.unit_price !== null) {\n      const unit_price = parsePrice(line_values.unit_price);\n      if (unit_price === null) errors.push(label + \".unit_price \" + quote(line_values.unit_price) + \" is not a price with at most 2 decimals.\");\n      else line.unit_price = unit_price;\n    }\n    if (line_values.unit_of_measure !== null) {\n      line.unit_code = mapEnum(line_values.unit_of_measure, UNIT_MAPPING, reference.units, label + \".unit_of_measure\", errors);\n    }\n    extraction.lines.push(line);\n  });\n\n  return extraction;\n}\n\n// ----------------------------\n// END: Extraction Validation\n// ----------------------------\n\nexports.step = function (input) {\n  const sent_request = isPlainObject(input.sent_request) ? input.sent_request : {};\n  const llm_contract = isPlainObject(input.llm_contract) ? input.llm_contract : {};\n  const reference_contract = isPlainObject(input.reference_contract) ? input.reference_contract : {};\n  const attempt = Number.isInteger(sent_request.attempt) ? sent_request.attempt : 0;\n  const model = normalizeString(sent_request.model);\n  const output = {\n    \"attempt\": attempt,\n    \"valid\": false,\n    \"stop_reason\": \"\",\n    \"provider_classification\": \"\",\n    \"needs_repair\": false,\n    \"repair_request\": {},\n    \"errors\": [],\n    \"extraction\": {},\n    \"lifecycle\": { \"model\": model, \"status\": \"active\", \"provider_message\": \"\", \"fallback_model\": normalizeString(input.fallback_model) },\n  };\n\n  try {\n    // ----------------------------\n    // Reference Data\n    // ----------------------------\n    if (reference_contract.ok !== true) {\n      output.stop_reason = \"reference_failed\";\n      output.provider_classification = normalizeString(reference_contract.classification);\n      output.errors = [\"Destination reference lists are unavailable.\"];\n      return output;\n    }\n    const reference_body = isPlainObject(reference_contract.body) ? reference_contract.body : {};\n    const reference = {\n      \"units\": stringList(reference_body.units),\n      \"currencies\": stringList(reference_body.currencies),\n      \"sites\": stringList(reference_body.sites),\n    };\n\n    // ----------------------------\n    // Model Lifecycle\n    // ----------------------------\n    const llm_body = isPlainObject(llm_contract.body) ? llm_contract.body : {};\n    const error_code = isPlainObject(llm_body.error) ? normalizeString(llm_body.error.code) : \"\";\n    if (llm_contract.ok !== true) {\n      output.provider_classification = normalizeString(llm_contract.classification);\n      if (error_code === \"model_retired\" || error_code === \"model_not_found\") {\n        output.stop_reason = \"model_retired\";\n        output.lifecycle.status = error_code === \"model_retired\" ? \"retired\" : \"unknown\";\n        output.lifecycle.provider_message = normalizeString(llm_contract.provider_message);\n        output.errors = [\"Model \" + model + \" is not available: \" + output.lifecycle.provider_message + \" Set llm_model to \" + output.lifecycle.fallback_model + \" in Config Data.\"];\n      } else {\n        output.stop_reason = \"provider_failed\";\n        output.errors = [\"The model call failed (\" + (output.provider_classification || \"unknown\") + \").\"];\n      }\n      return output;\n    }\n    const warnings = Array.isArray(llm_body.warnings) ? llm_body.warnings.filter(isPlainObject) : [];\n    const deprecation = warnings.find(function (warning) { return warning.code === \"model_deprecated\"; });\n    if (deprecation !== undefined) {\n      output.lifecycle.status = \"deprecated\";\n      output.lifecycle.provider_message = normalizeString(deprecation.message);\n    }\n    if (llm_body.attempt !== attempt) {\n      output.stop_reason = \"provider_failed\";\n      output.errors = [\"The model answered a different attempt than the one sent.\"];\n      return output;\n    }\n\n    // ----------------------------\n    // Validation\n    // ----------------------------\n    const errors = [];\n    const answer = parseAnswer(normalizeString(llm_body.output_text), errors);\n    const extraction = answer === null ? null : validateExtraction(answer, normalizeString(input.document_text), reference, errors);\n\n    if (errors.length === 0 && extraction !== null) {\n      output.valid = true;\n      output.extraction = extraction;\n      return output;\n    }\n\n    // ----------------------------\n    // Repair Decision\n    // ----------------------------\n    output.stop_reason = \"invalid_data\";\n    output.errors = errors;\n    if (attempt < MAX_ATTEMPTS) {\n      output.needs_repair = true;\n      output.stop_reason = \"\";\n      output.repair_request = Object.assign({}, sent_request, {\n        \"attempt\": attempt + 1,\n        \"prompt\": normalizeString(input.base_prompt) + \"\\n\\n\" + REPLAY_MARKER + \":\\n\"\n          + errors.map(function (error_text) { return \"- \" + error_text; }).join(\"\\n\")\n          + \"\\nCopy values exactly from the document and return only the corrected JSON object.\",\n        \"request_key\": normalizeString(sent_request.request_key).replace(/:llm:\\d+$/, \"\") + \":llm:\" + String(attempt + 1),\n      });\n    }\n    return output;\n  } catch {\n    output.valid = false;\n    output.needs_repair = false;\n    output.stop_reason = \"provider_failed\";\n    output.errors = [\"Unexpected failure while validating the model answer.\"];\n    return output;\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Lifecycle, grounding, code conversion and enum mapping; plans one repair."
+        },
+        "boolean-condition-2": {
+          "title": "Needs Self-Repair?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.needs_repair"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-3": {
+          "title": "Ask Model (Repair Attempt)",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "llm.extract"
+                },
+                "body": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-2.result.repair_request"
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.unit_id"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.correlation_id"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls llm.extract through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "script-3": {
+          "title": "Validate And Ground (Repair Attempt)",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "llm_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-3.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reference_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "document_text"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.document_text"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "sent_request"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.repair_request"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "base_prompt"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.base_prompt"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "fallback_model"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.fallback_model"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script is the deterministic gate after the model: it checks the\n * model lifecycle, grounds every extracted value in the source document,\n * converts values with code, maps enum values to the destination's own\n * lists, and plans at most one self-repair replay.\n * The same body runs for attempt 1 and for the single repair attempt.\n *\n * DESCRIPTION:\n * 0) Lifecycle: a retired/unknown model stops with the provider's message;\n *    a deprecation warning is passed on; other provider failures stop.\n * 1) Parses the answer; text outside the JSON object is an error.\n * 2) Grounding: each non-null value's \"source\" must occur in the document\n *    and the value must occur, whole-word, inside its source. A value the\n *    model \"improved\" is rejected, never kept.\n * 3) Conversion by code: PO number, quantity, price, date (ambiguous\n *    numeric dates are rejected).\n * 4) Enum mapping: normalize case, punctuation and spacing, then look the\n *    whole string up in a mapping table; the code must also be in the\n *    destination's list. Unknown values are rejected with their original\n *    text and are never guessed.\n * 5) Repair: if attempt 1 has data errors, build one replay request with\n *    the errors appended. Attempt 2 never repairs again.\n *\n * EXTERNAL USAGE:\n * - input.llm_contract: shared hop contract for llm.extract (model answer,\n *   provider status, deprecation warnings).\n * - input.reference_contract: shared hop contract for reference.list\n *   (destination units, currencies, sites).\n *\n * EXPECTED INPUT:\n * - input.llm_contract: object.\n * - input.reference_contract: object.\n * - input.document_text: string.\n * - input.sent_request: object, the llm.extract body of this attempt.\n * - input.base_prompt: string.\n * - input.fallback_model: string.\n *\n * OUTPUT:\n * - \"attempt\": number.\n * - \"valid\": boolean.\n * - \"stop_reason\": string, \"\" | \"model_retired\" | \"provider_failed\" |\n *   \"reference_failed\" | \"invalid_data\".\n * - \"provider_classification\": string, hop classification when stopped.\n * - \"needs_repair\": boolean.\n * - \"repair_request\": object, replay body (empty unless needs_repair).\n * - \"errors\": array of strings.\n * - \"extraction\": object, typed and grounded values (empty unless valid).\n * - \"lifecycle\": object { model, status, provider_message, fallback_model }.\n * -----------------------------------------------------------\n */\n\nconst MAX_ATTEMPTS = 2;\nconst REPLAY_MARKER = \"VALIDATION ERRORS FROM PREVIOUS ATTEMPT\";\nconst SINGLE_FIELDS = [\"po_number\", \"supplier_name\", \"currency\", \"requested_delivery_date\", \"ship_to\"];\nconst LINE_FIELDS = [\"sku\", \"description\", \"quantity\", \"unit_of_measure\", \"unit_price\"];\nconst REQUIRED_SINGLE_FIELDS = [\"po_number\", \"supplier_name\"];\nconst REQUIRED_LINE_FIELDS = [\"sku\", \"quantity\", \"unit_of_measure\", \"unit_price\"];\nconst MONTHS = {\n  \"jan\": 1, \"january\": 1, \"feb\": 2, \"february\": 2, \"mar\": 3, \"march\": 3, \"apr\": 4, \"april\": 4,\n  \"may\": 5, \"jun\": 6, \"june\": 6, \"jul\": 7, \"july\": 7, \"aug\": 8, \"august\": 8,\n  \"sep\": 9, \"sept\": 9, \"september\": 9, \"oct\": 10, \"october\": 10, \"nov\": 11, \"november\": 11,\n  \"dec\": 12, \"december\": 12,\n};\n\n// Mapping tables: normalized source text -> destination code. Versioned\n// with the code and covered by the offline evaluation set.\nconst UNIT_MAPPING = {\n  \"ea\": \"EA\", \"each\": \"EA\", \"pc\": \"EA\", \"pcs\": \"EA\", \"piece\": \"EA\", \"pieces\": \"EA\", \"unit\": \"EA\", \"units\": \"EA\",\n  \"bx\": \"BX\", \"box\": \"BX\", \"boxes\": \"BX\",\n  \"cs\": \"CS\", \"case\": \"CS\", \"cases\": \"CS\",\n  \"kg\": \"KG\", \"kgs\": \"KG\", \"kilo\": \"KG\", \"kilos\": \"KG\", \"kilogram\": \"KG\", \"kilograms\": \"KG\",\n  \"m\": \"M\", \"meter\": \"M\", \"meters\": \"M\", \"metre\": \"M\", \"metres\": \"M\",\n  \"l\": \"L\", \"liter\": \"L\", \"liters\": \"L\", \"litre\": \"L\", \"litres\": \"L\",\n};\nconst CURRENCY_MAPPING = {\n  \"usd\": \"USD\", \"us dollar\": \"USD\", \"us dollars\": \"USD\", \"us$\": \"USD\",\n  \"eur\": \"EUR\", \"euro\": \"EUR\", \"euros\": \"EUR\", \"€\": \"EUR\",\n  \"gbp\": \"GBP\", \"pound sterling\": \"GBP\", \"pounds sterling\": \"GBP\", \"£\": \"GBP\",\n};\nconst SITE_MAPPING = {\n  \"springfield dock 1\": \"SPR-DOCK-1\", \"dock 1 springfield\": \"SPR-DOCK-1\",\n  \"springfield dock 4\": \"SPR-DOCK-4\", \"dock 4 springfield\": \"SPR-DOCK-4\",\n  \"riverside main warehouse\": \"RIV-MAIN\", \"riverside main\": \"RIV-MAIN\",\n};\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction collapseWhitespace(text) {\n  return text.replace(/\\s+/g, \" \").trim();\n}\n\n// Case, punctuation and spacing only. Whole-string lookup happens after.\nfunction normalizeToken(text) {\n  return collapseWhitespace(text.toLowerCase().replace(/[.,;:()'\"\\-_/]/g, \" \"));\n}\n\nfunction isWordChar(character) {\n  return /[A-Za-z0-9]/.test(character);\n}\n\nfunction containsWhole(haystack, needle) {\n  let from_index = 0;\n  while (from_index <= haystack.length) {\n    const found = haystack.indexOf(needle, from_index);\n    if (found === -1) return false;\n    const before = found === 0 ? \"\" : haystack[found - 1];\n    const after = haystack[found + needle.length] || \"\";\n    const starts_clean = before === \"\" || !isWordChar(before) || !isWordChar(needle[0]);\n    const ends_clean = after === \"\" || !isWordChar(after) || !isWordChar(needle[needle.length - 1]);\n    if (starts_clean && ends_clean) return true;\n    from_index = found + 1;\n  }\n  return false;\n}\n\nfunction quote(text) {\n  return \"'\" + String(text).slice(0, 120) + \"'\";\n}\n\nfunction parseAnswer(output_text, errors) {\n  const trimmed = output_text.trim();\n  const first_brace = trimmed.indexOf(\"{\");\n  const last_brace = trimmed.lastIndexOf(\"}\");\n  if (first_brace === -1 || last_brace <= first_brace) {\n    errors.push(\"The answer does not contain a JSON object.\");\n    return null;\n  }\n  if (first_brace !== 0 || last_brace !== trimmed.length - 1) {\n    errors.push(\"The answer has text outside the JSON object; return the JSON object only.\");\n  }\n  try {\n    const parsed = JSON.parse(trimmed.slice(first_brace, last_brace + 1));\n    if (isPlainObject(parsed)) return parsed;\n    errors.push(\"The JSON value is not an object.\");\n    return null;\n  } catch {\n    errors.push(\"The answer is not valid JSON.\");\n    return null;\n  }\n}\n\n// Returns the value string, or null when absent. Records grounding errors.\nfunction groundedValue(raw_field, label, document_normalized, errors) {\n  if (!isPlainObject(raw_field)) {\n    errors.push(label + \" must be an object with value and source.\");\n    return null;\n  }\n  if (raw_field.value === null || raw_field.value === undefined) return null;\n  if (typeof raw_field.value !== \"string\" || typeof raw_field.source !== \"string\") {\n    errors.push(label + \" value and source must be strings (or both null).\");\n    return null;\n  }\n  const value = collapseWhitespace(raw_field.value);\n  const source = collapseWhitespace(raw_field.source);\n  if (value === \"\") return null;\n  if (source === \"\" || !document_normalized.includes(source)) {\n    errors.push(label + \" source \" + quote(raw_field.source) + \" does not appear in the document.\");\n    return null;\n  }\n  if (!containsWhole(source, value)) {\n    errors.push(label + \" value \" + quote(raw_field.value) + \" is not written in its source \" + quote(raw_field.source) + \"; copy values exactly.\");\n    return null;\n  }\n  return value;\n}\n\nfunction parseQuantity(text) {\n  if (!/^\\d{1,3}(,\\d{3})*$|^\\d+$/.test(text)) return null;\n  const quantity = Number(text.replace(/,/g, \"\"));\n  return Number.isInteger(quantity) && quantity > 0 && quantity <= 1000000 ? quantity : null;\n}\n\nfunction parsePrice(text) {\n  const stripped = text.replace(/^(US\\$|\\$|€|£|USD|EUR|GBP)\\s*/i, \"\");\n  if (!/^\\d+(\\.\\d{1,2})?$/.test(stripped)) return null;\n  return Number(stripped);\n}\n\nfunction isoDate(year, month, day) {\n  const date = new Date(Date.UTC(year, month - 1, day));\n  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;\n  return date.toISOString().slice(0, 10);\n}\n\nfunction parseDate(text) {\n  let match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(text);\n  if (match) return isoDate(Number(match[1]), Number(match[2]), Number(match[3]));\n  match = /^(\\d{1,2}) ([A-Za-z]+)\\.? (\\d{4})$/.exec(text);\n  if (match && MONTHS[match[2].toLowerCase()]) return isoDate(Number(match[3]), MONTHS[match[2].toLowerCase()], Number(match[1]));\n  match = /^([A-Za-z]+)\\.? (\\d{1,2}),? (\\d{4})$/.exec(text);\n  if (match && MONTHS[match[1].toLowerCase()]) return isoDate(Number(match[3]), MONTHS[match[1].toLowerCase()], Number(match[2]));\n  return null;\n}\n\nfunction mapEnum(text, mapping, destination_codes, label, errors) {\n  const code = mapping[normalizeToken(text)];\n  if (code === undefined) {\n    errors.push(label + \" \" + quote(text) + \" is not a known value; it was not mapped.\");\n    return \"\";\n  }\n  if (!destination_codes.includes(code)) {\n    errors.push(label + \" \" + quote(text) + \" maps to \" + code + \", which the destination does not accept.\");\n    return \"\";\n  }\n  return code;\n}\n\nfunction stringList(value) {\n  return Array.isArray(value) ? value.filter(function (item) { return typeof item === \"string\"; }) : [];\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\n// ----------------------------\n// Extraction Validation\n// ----------------------------\n\nfunction validateExtraction(answer, document_text, reference, errors) {\n  const document_normalized = collapseWhitespace(document_text);\n  const values = {};\n  for (const field_name of SINGLE_FIELDS) {\n    values[field_name] = groundedValue(answer[field_name], field_name, document_normalized, errors);\n  }\n  for (const field_name of REQUIRED_SINGLE_FIELDS) {\n    if (values[field_name] === null && isPlainObject(answer[field_name]) && answer[field_name].value === null) {\n      errors.push(field_name + \" is required but was not found in the document.\");\n    }\n  }\n\n  const extraction = {\n    \"po_number\": \"\",\n    \"supplier_name\": values.supplier_name || \"\",\n    \"currency\": \"\",\n    \"requested_delivery_date\": \"\",\n    \"ship_to_text\": values.ship_to || \"\",\n    \"ship_to_code\": \"\",\n    \"lines\": [],\n  };\n\n  if (values.po_number !== null) {\n    if (/^po-\\d{4,10}$/i.test(values.po_number)) extraction.po_number = values.po_number.toUpperCase();\n    else errors.push(\"po_number \" + quote(values.po_number) + \" is not a PO-<digits> number.\");\n  }\n  if (values.currency !== null) extraction.currency = mapEnum(values.currency, CURRENCY_MAPPING, reference.currencies, \"currency\", errors);\n  if (values.ship_to !== null) extraction.ship_to_code = mapEnum(values.ship_to, SITE_MAPPING, reference.sites, \"ship_to\", errors);\n  if (values.requested_delivery_date !== null) {\n    const parsed_date = parseDate(values.requested_delivery_date);\n    if (parsed_date === null) {\n      errors.push(\"requested_delivery_date \" + quote(values.requested_delivery_date) + \" is not an unambiguous date (use 2027-01-15 or 15 Jan 2027).\");\n    } else {\n      extraction.requested_delivery_date = parsed_date;\n    }\n  }\n\n  const raw_lines = Array.isArray(answer.lines) ? answer.lines : [];\n  if (raw_lines.length === 0) errors.push(\"lines must contain at least one item found in the document.\");\n  raw_lines.forEach(function (raw_line, index) {\n    const label = \"lines[\" + String(index) + \"]\";\n    if (!isPlainObject(raw_line)) {\n      errors.push(label + \" must be an object.\");\n      return;\n    }\n    const line_values = {};\n    for (const field_name of LINE_FIELDS) {\n      line_values[field_name] = groundedValue(raw_line[field_name], label + \".\" + field_name, document_normalized, errors);\n    }\n    for (const field_name of REQUIRED_LINE_FIELDS) {\n      if (line_values[field_name] === null && isPlainObject(raw_line[field_name]) && raw_line[field_name].value === null) {\n        errors.push(label + \".\" + field_name + \" is required but was not found in the document.\");\n      }\n    }\n    const line = { \"sku\": line_values.sku || \"\", \"description\": line_values.description || \"\", \"quantity\": 0, \"unit_code\": \"\", \"unit_source_text\": line_values.unit_of_measure || \"\", \"unit_price\": 0 };\n    if (line_values.quantity !== null) {\n      const quantity = parseQuantity(line_values.quantity);\n      if (quantity === null) errors.push(label + \".quantity \" + quote(line_values.quantity) + \" is not a positive whole number.\");\n      else line.quantity = quantity;\n    }\n    if (line_values.unit_price !== null) {\n      const unit_price = parsePrice(line_values.unit_price);\n      if (unit_price === null) errors.push(label + \".unit_price \" + quote(line_values.unit_price) + \" is not a price with at most 2 decimals.\");\n      else line.unit_price = unit_price;\n    }\n    if (line_values.unit_of_measure !== null) {\n      line.unit_code = mapEnum(line_values.unit_of_measure, UNIT_MAPPING, reference.units, label + \".unit_of_measure\", errors);\n    }\n    extraction.lines.push(line);\n  });\n\n  return extraction;\n}\n\n// ----------------------------\n// END: Extraction Validation\n// ----------------------------\n\nexports.step = function (input) {\n  const sent_request = isPlainObject(input.sent_request) ? input.sent_request : {};\n  const llm_contract = isPlainObject(input.llm_contract) ? input.llm_contract : {};\n  const reference_contract = isPlainObject(input.reference_contract) ? input.reference_contract : {};\n  const attempt = Number.isInteger(sent_request.attempt) ? sent_request.attempt : 0;\n  const model = normalizeString(sent_request.model);\n  const output = {\n    \"attempt\": attempt,\n    \"valid\": false,\n    \"stop_reason\": \"\",\n    \"provider_classification\": \"\",\n    \"needs_repair\": false,\n    \"repair_request\": {},\n    \"errors\": [],\n    \"extraction\": {},\n    \"lifecycle\": { \"model\": model, \"status\": \"active\", \"provider_message\": \"\", \"fallback_model\": normalizeString(input.fallback_model) },\n  };\n\n  try {\n    // ----------------------------\n    // Reference Data\n    // ----------------------------\n    if (reference_contract.ok !== true) {\n      output.stop_reason = \"reference_failed\";\n      output.provider_classification = normalizeString(reference_contract.classification);\n      output.errors = [\"Destination reference lists are unavailable.\"];\n      return output;\n    }\n    const reference_body = isPlainObject(reference_contract.body) ? reference_contract.body : {};\n    const reference = {\n      \"units\": stringList(reference_body.units),\n      \"currencies\": stringList(reference_body.currencies),\n      \"sites\": stringList(reference_body.sites),\n    };\n\n    // ----------------------------\n    // Model Lifecycle\n    // ----------------------------\n    const llm_body = isPlainObject(llm_contract.body) ? llm_contract.body : {};\n    const error_code = isPlainObject(llm_body.error) ? normalizeString(llm_body.error.code) : \"\";\n    if (llm_contract.ok !== true) {\n      output.provider_classification = normalizeString(llm_contract.classification);\n      if (error_code === \"model_retired\" || error_code === \"model_not_found\") {\n        output.stop_reason = \"model_retired\";\n        output.lifecycle.status = error_code === \"model_retired\" ? \"retired\" : \"unknown\";\n        output.lifecycle.provider_message = normalizeString(llm_contract.provider_message);\n        output.errors = [\"Model \" + model + \" is not available: \" + output.lifecycle.provider_message + \" Set llm_model to \" + output.lifecycle.fallback_model + \" in Config Data.\"];\n      } else {\n        output.stop_reason = \"provider_failed\";\n        output.errors = [\"The model call failed (\" + (output.provider_classification || \"unknown\") + \").\"];\n      }\n      return output;\n    }\n    const warnings = Array.isArray(llm_body.warnings) ? llm_body.warnings.filter(isPlainObject) : [];\n    const deprecation = warnings.find(function (warning) { return warning.code === \"model_deprecated\"; });\n    if (deprecation !== undefined) {\n      output.lifecycle.status = \"deprecated\";\n      output.lifecycle.provider_message = normalizeString(deprecation.message);\n    }\n    if (llm_body.attempt !== attempt) {\n      output.stop_reason = \"provider_failed\";\n      output.errors = [\"The model answered a different attempt than the one sent.\"];\n      return output;\n    }\n\n    // ----------------------------\n    // Validation\n    // ----------------------------\n    const errors = [];\n    const answer = parseAnswer(normalizeString(llm_body.output_text), errors);\n    const extraction = answer === null ? null : validateExtraction(answer, normalizeString(input.document_text), reference, errors);\n\n    if (errors.length === 0 && extraction !== null) {\n      output.valid = true;\n      output.extraction = extraction;\n      return output;\n    }\n\n    // ----------------------------\n    // Repair Decision\n    // ----------------------------\n    output.stop_reason = \"invalid_data\";\n    output.errors = errors;\n    if (attempt < MAX_ATTEMPTS) {\n      output.needs_repair = true;\n      output.stop_reason = \"\";\n      output.repair_request = Object.assign({}, sent_request, {\n        \"attempt\": attempt + 1,\n        \"prompt\": normalizeString(input.base_prompt) + \"\\n\\n\" + REPLAY_MARKER + \":\\n\"\n          + errors.map(function (error_text) { return \"- \" + error_text; }).join(\"\\n\")\n          + \"\\nCopy values exactly from the document and return only the corrected JSON object.\",\n        \"request_key\": normalizeString(sent_request.request_key).replace(/:llm:\\d+$/, \"\") + \":llm:\" + String(attempt + 1),\n      });\n    }\n    return output;\n  } catch {\n    output.valid = false;\n    output.needs_repair = false;\n    output.stop_reason = \"provider_failed\";\n    output.errors = [\"Unexpected failure while validating the model answer.\"];\n    return output;\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Same validator as attempt 1; never plans another repair."
+        },
+        "boolean-condition-3": {
+          "title": "Extraction Valid?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result.valid",
+                      "fallback": {
+                        "type": "jsonpath",
+                        "value": "$.steps.script-2.result.valid"
+                      }
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "script-4": {
+          "title": "Enrich With Customer Profile And Re-Check",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "extraction"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result.extraction",
+                      "fallback": {
+                        "type": "jsonpath",
+                        "value": "$.steps.script-2.result.extraction"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "sender_domain"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.sender_domain"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "received_at"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.received_at"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reference_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "unit_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.unit_id"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script is the rule-driven enrichment stage, separate from the\n * model: it applies the sender's customer profile in a fixed order and\n * then re-checks the complete order with code.\n *\n * DESCRIPTION:\n * 0) Selects the profile by exact sender domain, else \"default\".\n * 1) Fallbacks: fill only fields the document did not provide.\n * 2) Derived values: delivery date = received date + profile lead days,\n *    only when still empty.\n * 3) Overrides: profile rules that always win (logged with before/after).\n * 4) Totals: line totals and order total, rounded to cents.\n * 5) Re-check: supplier matches the profile, codes are in the\n *    destination's lists, the date is real and not in the past, totals add\n *    up. Any failure rejects the order (no model involved here).\n *\n * EXTERNAL USAGE:\n * - input.reference_contract: destination lists used for the re-check.\n *\n * EXPECTED INPUT:\n * - input.extraction: object, grounded extraction.\n * - input.sender_domain: string.\n * - input.received_at: string, ISO timestamp.\n * - input.reference_contract: object, shared hop contract.\n * - input.unit_id: string.\n *\n * OUTPUT:\n * - \"valid\": boolean.\n * - \"errors\": array of strings.\n * - \"profile_id\": string.\n * - \"enrichment_log\": array of { step, field, rule, before, after }.\n * - \"order\": object, the order to create (empty unless valid).\n * - \"external_reference\": string, stable per unit (find-before-create key).\n * -----------------------------------------------------------\n */\n\nconst PROFILES = {\n  \"northwind.example\": {\n    \"expected_supplier\": \"Northwind Fasteners\",\n    \"fallbacks\": { \"currency\": \"USD\", \"ship_to_code\": \"SPR-DOCK-1\" },\n    \"delivery_lead_days\": 14,\n    // Receiving rule: Northwind deliveries always go to dock 4.\n    \"overrides\": { \"ship_to_code\": \"SPR-DOCK-4\" },\n  },\n  \"globex.example\": {\n    \"expected_supplier\": \"Globex Industrial\",\n    \"fallbacks\": { \"currency\": \"EUR\", \"ship_to_code\": \"RIV-MAIN\" },\n    \"delivery_lead_days\": 21,\n    \"overrides\": {},\n  },\n  \"default\": {\n    \"expected_supplier\": \"\",\n    \"fallbacks\": {},\n    \"delivery_lead_days\": 30,\n    \"overrides\": {},\n  },\n};\nconst FALLBACK_FIELDS = [\"currency\", \"ship_to_code\"];\nconst OVERRIDE_FIELDS = [\"currency\", \"ship_to_code\"];\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction stringList(value) {\n  return Array.isArray(value) ? value.filter(function (item) { return typeof item === \"string\"; }) : [];\n}\n\nfunction roundCents(value) {\n  return Math.round(value * 100) / 100;\n}\n\nfunction addDays(iso_timestamp, days) {\n  const date = new Date(iso_timestamp);\n  date.setUTCDate(date.getUTCDate() + days);\n  return date.toISOString().slice(0, 10);\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const extraction = isPlainObject(input.extraction) ? input.extraction : {};\n  const unit_id = normalizeString(input.unit_id);\n  const received_at = normalizeString(input.received_at);\n  const sender_domain = normalizeString(input.sender_domain).toLowerCase();\n  const profile_id = Object.prototype.hasOwnProperty.call(PROFILES, sender_domain) ? sender_domain : \"default\";\n  const profile = PROFILES[profile_id];\n  const output = {\n    \"valid\": false,\n    \"errors\": [],\n    \"profile_id\": profile_id,\n    \"enrichment_log\": [],\n    \"order\": {},\n    \"external_reference\": unit_id === \"\" ? \"\" : \"acme-order-\" + unit_id,\n  };\n\n  try {\n    const order = {\n      \"po_number\": normalizeString(extraction.po_number),\n      \"supplier_name\": normalizeString(extraction.supplier_name),\n      \"currency\": normalizeString(extraction.currency),\n      \"requested_delivery_date\": normalizeString(extraction.requested_delivery_date),\n      \"ship_to_code\": normalizeString(extraction.ship_to_code),\n      \"lines\": (Array.isArray(extraction.lines) ? extraction.lines : []).filter(isPlainObject).map(function (line) {\n        return {\n          \"sku\": normalizeString(line.sku),\n          \"description\": normalizeString(line.description),\n          \"quantity\": line.quantity,\n          \"unit_code\": normalizeString(line.unit_code),\n          \"unit_price\": line.unit_price,\n          \"line_total\": 0,\n        };\n      }),\n      \"order_total\": 0,\n    };\n\n    // 1) Fallbacks: only empty fields.\n    for (const field_name of FALLBACK_FIELDS) {\n      const fallback_value = profile.fallbacks[field_name];\n      if (order[field_name] === \"\" && typeof fallback_value === \"string\") {\n        order[field_name] = fallback_value;\n        output.enrichment_log.push({ \"step\": 1, \"field\": field_name, \"rule\": \"fallback:\" + profile_id, \"before\": \"\", \"after\": fallback_value });\n      }\n    }\n\n    // 2) Derived delivery date.\n    if (order.requested_delivery_date === \"\" && !Number.isNaN(Date.parse(received_at))) {\n      order.requested_delivery_date = addDays(received_at, profile.delivery_lead_days);\n      output.enrichment_log.push({ \"step\": 2, \"field\": \"requested_delivery_date\", \"rule\": \"lead_days:\" + String(profile.delivery_lead_days), \"before\": \"\", \"after\": order.requested_delivery_date });\n    }\n\n    // 3) Overrides: always win.\n    for (const field_name of OVERRIDE_FIELDS) {\n      const override_value = profile.overrides[field_name];\n      if (typeof override_value === \"string\" && order[field_name] !== override_value) {\n        output.enrichment_log.push({ \"step\": 3, \"field\": field_name, \"rule\": \"override:\" + profile_id, \"before\": order[field_name], \"after\": override_value });\n        order[field_name] = override_value;\n      }\n    }\n\n    // 4) Totals.\n    let order_total = 0;\n    for (const line of order.lines) {\n      line.line_total = typeof line.quantity === \"number\" && typeof line.unit_price === \"number\" ? roundCents(line.quantity * line.unit_price) : 0;\n      order_total += line.line_total;\n    }\n    order.order_total = roundCents(order_total);\n\n    // 5) Re-check by code.\n    const reference_contract = isPlainObject(input.reference_contract) ? input.reference_contract : {};\n    const reference_body = isPlainObject(reference_contract.body) ? reference_contract.body : {};\n    const units = stringList(reference_body.units);\n    const currencies = stringList(reference_body.currencies);\n    const sites = stringList(reference_body.sites);\n    const errors = output.errors;\n\n    if (unit_id === \"\") errors.push(\"unit_id is required to build the external reference.\");\n    if (!/^PO-\\d{4,10}$/.test(order.po_number)) errors.push(\"po_number is missing after extraction.\");\n    if (profile.expected_supplier !== \"\" && order.supplier_name !== profile.expected_supplier) {\n      errors.push(\"supplier_name '\" + order.supplier_name + \"' does not match the \" + profile_id + \" profile ('\" + profile.expected_supplier + \"').\");\n    }\n    if (!currencies.includes(order.currency)) errors.push(\"currency is missing or not accepted by the destination after enrichment.\");\n    if (!sites.includes(order.ship_to_code)) errors.push(\"ship_to_code is missing or not accepted by the destination after enrichment.\");\n    const received_date = Number.isNaN(Date.parse(received_at)) ? \"\" : new Date(received_at).toISOString().slice(0, 10);\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(order.requested_delivery_date) || (received_date !== \"\" && order.requested_delivery_date < received_date)) {\n      errors.push(\"requested_delivery_date \" + (order.requested_delivery_date || \"(empty)\") + \" is missing or before the email date.\");\n    }\n    if (order.lines.length === 0) errors.push(\"order has no lines.\");\n    order.lines.forEach(function (line, index) {\n      if (line.sku === \"\") errors.push(\"lines[\" + String(index) + \"].sku is empty.\");\n      if (!Number.isInteger(line.quantity) || line.quantity <= 0) errors.push(\"lines[\" + String(index) + \"].quantity is not a positive integer.\");\n      if (typeof line.unit_price !== \"number\" || line.unit_price < 0) errors.push(\"lines[\" + String(index) + \"].unit_price is invalid.\");\n      if (!units.includes(line.unit_code)) errors.push(\"lines[\" + String(index) + \"].unit_code is not accepted by the destination.\");\n    });\n    const recomputed = roundCents(order.lines.reduce(function (sum, line) { return sum + line.line_total; }, 0));\n    if (recomputed !== order.order_total) errors.push(\"order_total does not equal the sum of line totals.\");\n\n    output.valid = errors.length === 0;\n    if (output.valid) output.order = order;\n    return output;\n  } catch {\n    output.valid = false;\n    output.errors = [\"Unexpected failure during enrichment.\"];\n    return output;\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Fallbacks, derived values and overrides in a fixed order, then a full code re-check."
+        },
+        "boolean-condition-4": {
+          "title": "Order Passed Re-Check?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-4.result.valid"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-4": {
+          "title": "Create Order With Reconciliation",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__ORDERS"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "order": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-4.result.order"
+                },
+                "external_reference": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-4.result.external_reference"
+                },
+                "controls": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.controls"
+                },
+                "correlation_id": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.correlation_id"
+                }
+              }
+            }
+          },
+          "description": "Find-before-create, create, and reconcile an uncertain write: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__ORDERS/edit"
+        },
+        "script-5": {
+          "title": "Build Worker Result",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "preparation"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "first_validation"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "repair_validation"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "enrichment"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-4.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "order_outcome"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-4.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script converges every path of the extraction worker into one\n * stable result for the queue supervisor, and decides whether the worker\n * itself must record something.\n *\n * DESCRIPTION:\n * 0) Echoes unit_id and claim_id so the supervisor can trust the result.\n * 1) Status precedence: preparation stop, extraction stop (model\n *    lifecycle, provider, invalid data), enrichment rejection, then the\n *    order workflow's outcome.\n * 2) Recording rule: HTTP failures were recorded by the shared hop and\n *    order outcomes by the order workflow, so the worker records only its\n *    own findings: invalid data, configuration problems, and a model\n *    deprecation warning.\n *\n * EXTERNAL USAGE:\n * - input.order_outcome: result of the Orders - Create With\n *   Reconciliation workflow.\n *\n * EXPECTED INPUT:\n * - input.preparation: object.\n * - input.first_validation: object or {}.\n * - input.repair_validation: object or {} when no repair ran.\n * - input.enrichment: object or {}.\n * - input.order_outcome: object or {}.\n *\n * OUTPUT:\n * - \"result\": object { unit_id, claim_id, status, order_id, do_not_replay,\n *   message, validation_errors, attempts, model_lifecycle }.\n * - \"needs_alert\": boolean.\n * - \"alert_entry\": object, error contract for the Ops reporter.\n * -----------------------------------------------------------\n */\n\nconst SOURCE_WORKFLOW = \"[DEMO] Extraction - LLM With Validation And Replay\";\nconst SYSTEMIC_CLASSIFICATIONS = {\n  \"auth_unavailable\": \"auth_unavailable\",\n  \"environment_mismatch\": \"environment_mismatch\",\n  \"environment_not_configured\": \"environment_mismatch\",\n};\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction joinErrors(errors) {\n  return errors.map(function (error_text) { return String(error_text).replace(/\\.$/, \"\"); }).join(\"; \");\n}\n\nfunction hasRun(step_output) {\n  return isPlainObject(step_output) && Object.keys(step_output).length > 0;\n}\n\nexports.step = function (input) {\n  const preparation = isPlainObject(input.preparation) ? input.preparation : {};\n  const first_validation = isPlainObject(input.first_validation) ? input.first_validation : {};\n  const repair_validation = isPlainObject(input.repair_validation) ? input.repair_validation : {};\n  const enrichment = isPlainObject(input.enrichment) ? input.enrichment : {};\n  const order_outcome = isPlainObject(input.order_outcome) ? input.order_outcome : {};\n  const final_validation = hasRun(repair_validation) ? repair_validation : first_validation;\n  const lifecycle = isPlainObject(final_validation.lifecycle) ? final_validation.lifecycle : {};\n\n  const result = {\n    \"unit_id\": normalizeString(preparation.unit_id),\n    \"claim_id\": normalizeString(preparation.claim_id),\n    \"status\": \"technical_failure\",\n    \"order_id\": \"\",\n    \"do_not_replay\": false,\n    \"message\": \"\",\n    \"validation_errors\": [],\n    \"attempts\": Number.isInteger(final_validation.attempt) ? final_validation.attempt : 0,\n    \"model_lifecycle\": {\n      \"model\": normalizeString(lifecycle.model),\n      \"status\": normalizeString(lifecycle.status) || \"unknown\",\n      \"provider_message\": normalizeString(lifecycle.provider_message),\n    },\n  };\n  let finding = { \"error_type\": \"\", \"summary\": \"\", \"severity\": \"error\", \"operation\": \"llm.extract\" };\n\n  if (preparation.should_continue !== true) {\n    result.status = normalizeString(preparation.stop_status) || \"technical_failure\";\n    result.message = normalizeString(preparation.message) || \"Preparation did not complete.\";\n    finding = { \"error_type\": result.status, \"summary\": result.message, \"severity\": \"error\", \"operation\": \"prepare extraction\" };\n  } else if (final_validation.valid !== true) {\n    const stop_reason = normalizeString(final_validation.stop_reason);\n    result.validation_errors = Array.isArray(final_validation.errors) ? final_validation.errors : [];\n    if (stop_reason === \"model_retired\") {\n      result.status = \"model_retired\";\n      result.message = result.validation_errors.join(\" \");\n    } else if (stop_reason === \"invalid_data\") {\n      result.status = \"invalid_data\";\n      result.message = \"Extraction failed validation after \" + String(result.attempts) + \" attempt(s): \" + joinErrors(result.validation_errors) + \".\";\n      finding = { \"error_type\": \"invalid_data\", \"summary\": result.message, \"severity\": \"error\", \"operation\": \"llm.extract\" };\n    } else {\n      const classification = normalizeString(final_validation.provider_classification);\n      result.status = SYSTEMIC_CLASSIFICATIONS[classification] || \"provider_failed\";\n      result.message = \"Extraction stopped: \" + (result.validation_errors.join(\" \") || \"provider failure\") + \".\";\n    }\n  } else if (enrichment.valid !== true) {\n    result.status = \"invalid_data\";\n    result.validation_errors = Array.isArray(enrichment.errors) ? enrichment.errors : [];\n    result.message = \"Order failed the post-enrichment check (\" + normalizeString(enrichment.profile_id) + \" profile): \" + joinErrors(result.validation_errors) + \".\";\n    finding = { \"error_type\": \"invalid_data\", \"summary\": result.message, \"severity\": \"error\", \"operation\": \"enrichment\" };\n  } else {\n    result.status = normalizeString(order_outcome.status) || \"still_unknown\";\n    result.order_id = normalizeString(order_outcome.order_id);\n    result.do_not_replay = order_outcome.do_not_replay === true || !hasRun(order_outcome);\n    result.message = normalizeString(order_outcome.message) || \"Order workflow returned no outcome.\";\n  }\n\n  // A deprecation is worth one warning when nothing else is being recorded.\n  if (finding.error_type === \"\" && result.model_lifecycle.status === \"deprecated\") {\n    finding = {\n      \"error_type\": \"model_deprecated\",\n      \"summary\": \"Model is deprecated; plan the llm_model config change.\",\n      \"severity\": \"warning\",\n      \"operation\": \"llm.extract\",\n    };\n  }\n\n  const needs_alert = finding.error_type !== \"\";\n  return {\n    \"result\": result,\n    \"needs_alert\": needs_alert,\n    \"alert_entry\": {\n      \"source_workflow\": SOURCE_WORKFLOW,\n      \"stage\": \"extraction_worker\",\n      \"error_type\": finding.error_type,\n      \"service\": finding.error_type === \"model_deprecated\" ? \"Acme LLM (\" + result.model_lifecycle.model + \")\" : \"Extraction pipeline\",\n      \"operation\": finding.operation,\n      \"status_code\": 0,\n      \"provider_message\": finding.error_type === \"model_deprecated\" ? result.model_lifecycle.provider_message : \"\",\n      \"summary\": finding.summary,\n      \"business_reference\": result.unit_id,\n      \"correlation_id\": normalizeString(preparation.correlation_id),\n      \"severity\": finding.severity,\n      \"do_not_replay\": false,\n      \"details\": {},\n    },\n  };\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "One stable result for the supervisor; decides the worker's own record."
+        },
+        "boolean-condition-5": {
+          "title": "Worker Finding To Record?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-5.result.needs_alert"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-5": {
+          "title": "Record Worker Finding",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "error": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-5.result.alert_entry"
+                },
+                "caller_execution_log_url": {
+                  "type": "jsonpath",
+                  "value": "$.env.execution_log_url"
+                }
+              }
+            }
+          },
+          "description": "Hands the error contract to the single Ops record builder: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER/edit"
+        },
+        "callable-workflow-response-1": {
+          "title": "Return Worker Result",
+          "connector": {
+            "name": "callable-workflow-response",
+            "version": "1.0"
+          },
+          "operation": "response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "response": {
+              "type": "jsonpath",
+              "value": "$.steps.script-5.result.result"
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": [
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP",
+          "name": "[DEMO] Shared - HTTP Request With Retry"
+        },
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__ORDERS",
+          "name": "[DEMO] Orders - Create With Reconciliation"
+        },
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER",
+          "name": "[DEMO] Ops - Error Handler And Alert"
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

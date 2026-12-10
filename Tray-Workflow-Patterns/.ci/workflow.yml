@@ -1,0 +1,39 @@
+name: tray-workflow-patterns
+
+on:
+  push:
+    paths:
+      - 'Tray-Workflow-Patterns/**'
+      - '.github/workflows/tray-workflow-patterns-ci.yml'
+  pull_request:
+    paths:
+      - 'Tray-Workflow-Patterns/**'
+      - '.github/workflows/tray-workflow-patterns-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Tray-Workflow-Patterns
+
+jobs:
+  test:
+    name: Script tests, evaluation set and export/generator parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Exports match the generator
+        run: node generator/build.js --check
+
+      - name: Unit tests, evaluation set and wiring simulation
+        run: node --test

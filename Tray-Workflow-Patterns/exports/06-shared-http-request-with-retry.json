@@ -1,0 +1,1076 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "c9840611-5210-5bf1-abef-391640219bdd",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "829e3135-aa67-5eb6-b664-33f519bd17e6",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "39000c27-3e9d-5f42-980e-c494d8cfc376",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Shared - HTTP Request With Retry",
+      "description": "Callable. The only workflow that makes HTTP calls. Guards environment and token, sends the request, retries a fixed number of times only on timeout, refused connection, 5xx and 429 (timeouts and 5xx only for idempotent requests), answers with one contract, and records a definitive failure exactly once.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "storage-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "loop-1",
+                "type": "loop",
+                "content": {
+                  "_loop": [
+                    {
+                      "name": "http-client-1",
+                      "type": "branch",
+                      "content": {
+                        "success": [
+                          {
+                            "name": "script-2",
+                            "type": "normal",
+                            "content": {}
+                          },
+                          {
+                            "name": "boolean-condition-2",
+                            "type": "branch",
+                            "content": {
+                              "true": [
+                                {
+                                  "name": "break-loop-1",
+                                  "type": "break",
+                                  "content": {},
+                                  "target": "loop-1"
+                                }
+                              ],
+                              "false": [
+                                {
+                                  "name": "delay-1",
+                                  "type": "normal",
+                                  "content": {}
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "error": [
+                          {
+                            "name": "script-3",
+                            "type": "normal",
+                            "content": {}
+                          },
+                          {
+                            "name": "boolean-condition-3",
+                            "type": "branch",
+                            "content": {
+                              "true": [
+                                {
+                                  "name": "break-loop-2",
+                                  "type": "break",
+                                  "content": {},
+                                  "target": "loop-1"
+                                }
+                              ],
+                              "false": [
+                                {
+                                  "name": "delay-2",
+                                  "type": "normal",
+                                  "content": {}
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "script-4",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-4",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "call-workflow-1",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "callable-workflow-response-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Request",
+          "connector": {
+            "name": "callable-trigger",
+            "version": "2.0"
+          },
+          "operation": "trigger_and_respond",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "storage-1": {
+          "title": "Read Stored Access Token",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_mock_access_token"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {
+                "access_token": {
+                  "type": "string",
+                  "value": ""
+                }
+              }
+            }
+          },
+          "description": "Token record for the Authorization header. Auth Handler: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__AUTH_TOKEN_LIFECYCLE/edit"
+        },
+        "script-1": {
+          "title": "Prepare Request And Guards",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "request"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "token_record"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-1.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "environment"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.acme_environment",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "max_attempts"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.http_max_attempts",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "retry_delay_seconds"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.http_retry_delay_seconds",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script validates a request handed to the shared HTTP hop, applies\n * the environment and token guards, and fixes the retry policy for it.\n *\n * DESCRIPTION:\n * 0) Environment guard: acme_environment must be configured and known.\n * 1) Validates operation, body.action and the idempotency declaration.\n * 2) Token guard: operations that need a token refuse to send when the\n *    stored token is missing or past usable_until.\n * 3) Reads the retry policy (max attempts, delay) from Config Data.\n *\n * EXTERNAL USAGE:\n * - input.token_record: Project storage value written by the Auth workflow;\n *   only its presence and expiry are read here.\n *\n * EXPECTED INPUT:\n * - input.request: object { operation, body, idempotent, requires_token,\n *   context { source_workflow, business_reference, correlation_id,\n *   execution_log_url } }.\n * - input.token_record: object.\n * - input.environment: string, Config Data acme_environment.\n * - input.max_attempts: string or number, Config Data http_max_attempts.\n * - input.retry_delay_seconds: string or number, Config Data\n *   http_retry_delay_seconds.\n *\n * OUTPUT:\n * - \"should_send\": boolean.\n * - \"refusal\": object { classification, message } (empty when sending).\n * - \"operation\": string.\n * - \"request_body\": object, sent unchanged.\n * - \"idempotent\": boolean.\n * - \"max_attempts\": number.\n * - \"retry_delay_seconds\": number.\n * - \"environment\": string.\n * - \"correlation_id\": string.\n * - \"context\": object, normalized caller context.\n * -----------------------------------------------------------\n */\n\nconst KNOWN_ENVIRONMENTS = [\"demo\", \"test\", \"prod\"];\nconst OPERATIONS = [\"auth.login\", \"llm.extract\", \"reference.list\", \"orders.create\", \"orders.lookup\"];\nconst MAX_ATTEMPTS_LIMIT = 5;\nconst MAX_DELAY_SECONDS = 30;\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction parseInteger(value) {\n  if (typeof value === \"number\" && Number.isInteger(value)) return value;\n  if (typeof value === \"string\" && /^\\d+$/.test(value.trim())) return Number(value.trim());\n  return null;\n}\n\nfunction normalizeContext(raw_context) {\n  const context = isPlainObject(raw_context) ? raw_context : {};\n  return {\n    \"source_workflow\": normalizeString(context.source_workflow),\n    \"business_reference\": normalizeString(context.business_reference),\n    \"correlation_id\": normalizeString(context.correlation_id),\n    \"execution_log_url\": normalizeString(context.execution_log_url),\n  };\n}\n\nfunction refuse(output, classification, message) {\n  output.should_send = false;\n  output.refusal = { \"classification\": classification, \"message\": message };\n  return output;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const request = isPlainObject(input.request) ? input.request : {};\n  const context = normalizeContext(request.context);\n  const output = {\n    \"should_send\": true,\n    \"refusal\": { \"classification\": \"\", \"message\": \"\" },\n    \"operation\": normalizeString(request.operation),\n    \"request_body\": isPlainObject(request.body) ? request.body : {},\n    \"idempotent\": request.idempotent === true,\n    \"max_attempts\": 1,\n    \"retry_delay_seconds\": 0,\n    \"environment\": normalizeString(input.environment),\n    \"correlation_id\": context.correlation_id,\n    \"context\": context,\n  };\n\n  try {\n    // ----------------------------\n    // Environment Guard\n    // ----------------------------\n    if (!KNOWN_ENVIRONMENTS.includes(output.environment)) {\n      return refuse(output, \"environment_not_configured\", \"Config acme_environment must be one of \" + KNOWN_ENVIRONMENTS.join(\", \") + \"; refusing to call the provider.\");\n    }\n\n    // ----------------------------\n    // Request Validation\n    // ----------------------------\n    if (!OPERATIONS.includes(output.operation)) {\n      return refuse(output, \"invalid_request\", \"Unknown operation \" + (output.operation || \"(empty)\") + \".\");\n    }\n    if (normalizeString(output.request_body.action) !== output.operation) {\n      return refuse(output, \"invalid_request\", \"body.action must equal the declared operation \" + output.operation + \".\");\n    }\n    if (typeof request.idempotent !== \"boolean\") {\n      return refuse(output, \"invalid_request\", \"The caller must declare whether \" + output.operation + \" is idempotent.\");\n    }\n    if (output.correlation_id === \"\") {\n      return refuse(output, \"invalid_request\", \"context.correlation_id is required.\");\n    }\n\n    // ----------------------------\n    // Token Guard\n    // ----------------------------\n    if (request.requires_token === true) {\n      const token_record = isPlainObject(input.token_record) ? input.token_record : {};\n      const usable_until_epoch_ms = typeof token_record.usable_until_epoch_ms === \"number\" ? token_record.usable_until_epoch_ms : 0;\n      if (normalizeString(token_record.access_token) === \"\") {\n        return refuse(output, \"auth_unavailable\", \"No stored access token; the Auth - Token Lifecycle workflow has not run.\");\n      }\n      if (usable_until_epoch_ms <= Date.now()) {\n        return refuse(output, \"auth_unavailable\", \"Stored access token is past its usable_until instant; the Auth - Token Lifecycle workflow has not refreshed it.\");\n      }\n    }\n\n    // ----------------------------\n    // Retry Policy\n    // ----------------------------\n    const max_attempts = parseInteger(input.max_attempts);\n    const retry_delay_seconds = parseInteger(input.retry_delay_seconds);\n    if (max_attempts === null || max_attempts < 1 || max_attempts > MAX_ATTEMPTS_LIMIT) {\n      return refuse(output, \"invalid_configuration\", \"Config http_max_attempts must be an integer between 1 and \" + String(MAX_ATTEMPTS_LIMIT) + \".\");\n    }\n    if (retry_delay_seconds === null || retry_delay_seconds < 1 || retry_delay_seconds > MAX_DELAY_SECONDS) {\n      return refuse(output, \"invalid_configuration\", \"Config http_retry_delay_seconds must be an integer between 1 and \" + String(MAX_DELAY_SECONDS) + \".\");\n    }\n    output.max_attempts = max_attempts;\n    output.retry_delay_seconds = retry_delay_seconds;\n    return output;\n  } catch {\n    return refuse(output, \"invalid_request\", \"Unexpected failure while preparing the request.\");\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Environment guard, token guard, request validation and retry policy."
+        },
+        "boolean-condition-1": {
+          "title": "Send Request?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_send"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "loop-1": {
+          "title": "Bounded Retry Loop",
+          "connector": {
+            "name": "loop",
+            "version": "1.3"
+          },
+          "operation": "loop_forever",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "http-client-1": {
+          "title": "Send Request To Mock Provider",
+          "connector": {
+            "name": "http-client",
+            "version": "5.8"
+          },
+          "operation": "post_request",
+          "output_schema": {},
+          "error_handling": {
+            "strategy": "manual"
+          },
+          "properties": {
+            "url": {
+              "type": "jsonpath",
+              "value": "$.config.mock_provider_webhook_url"
+            },
+            "auth": {
+              "type": "object",
+              "value": {
+                "none": {
+                  "type": "null",
+                  "value": null
+                }
+              }
+            },
+            "follow_redirect": {
+              "type": "boolean",
+              "value": false
+            },
+            "follow_keep_method": {
+              "type": "boolean",
+              "value": false
+            },
+            "reject_unauthorized": {
+              "type": "boolean",
+              "value": true
+            },
+            "follow_authorization_header": {
+              "type": "boolean",
+              "value": false
+            },
+            "parse_response": {
+              "type": "string",
+              "value": "true"
+            },
+            "include_raw_body": {
+              "type": "boolean",
+              "value": false
+            },
+            "status_code": {
+              "type": "object",
+              "value": {
+                "range": {
+                  "type": "object",
+                  "value": {
+                    "from": {
+                      "type": "integer",
+                      "value": 100
+                    },
+                    "to": {
+                      "type": "integer",
+                      "value": 599
+                    }
+                  }
+                }
+              }
+            },
+            "case_sensitive_headers": {
+              "type": "boolean",
+              "value": false
+            },
+            "headers": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "content-type"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "application/json"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "x-csrf-token"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "{$.config.mock_provider_csrf_token}"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "workflow_title"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "{$.env.workflow_title}"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "execution_log_url"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "{$.env.execution_log_url}"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "correlation_id"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "{$.steps.script-1.result.correlation_id}"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "x-acme-environment"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "{$.steps.script-1.result.environment}"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "key": {
+                      "type": "string",
+                      "value": "authorization"
+                    },
+                    "value": {
+                      "type": "string",
+                      "value": "Bearer {$.steps.storage-1.value.access_token}"
+                    }
+                  }
+                }
+              ]
+            },
+            "body": {
+              "type": "object",
+              "value": {
+                "raw": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.request_body"
+                }
+              }
+            },
+            "timeout": {
+              "type": "integer",
+              "value": 20000
+            }
+          },
+          "description": "POST to the mock provider webhook (all Acme provider operations). Destination workflow: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__MOCK_PROVIDER/edit"
+        },
+        "script-2": {
+          "title": "Classify Received Response",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "response"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.http-client-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "transport_error"
+                    },
+                    "value": {
+                      "type": "object",
+                      "value": {}
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "loop_index"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.loop-1.index"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "max_attempts"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.max_attempts"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "idempotent"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.idempotent"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "expected_environment"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.environment"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script classifies one HTTP attempt (a received response or a\n * transport failure) and decides whether the retry loop stops.\n * The same body runs in two steps: after a received response (success\n * path of the HTTP step) and after a transport failure (error path).\n *\n * DESCRIPTION:\n * 0) Derives the attempt number from the loop index (0-based).\n * 1) Classifies: success, rate_limited, server_error, unauthorized,\n *    rejected, environment_mismatch, malformed_response, timeout,\n *    connection_refused, transport_error.\n * 2) Retry rule: 429 and refused connections are always retryable (the\n *    provider did not act). Timeouts and 5xx are retryable only for\n *    idempotent requests; for a write they are \"uncertain\" and never\n *    retried here, because the write may have happened.\n * 3) Stops when the result is final or the attempt budget is used.\n *\n * EXTERNAL USAGE:\n * - input.response / input.transport_error: what the provider returned or\n *   how the connection failed; they decide classification and retry.\n *\n * EXPECTED INPUT:\n * - input.response: object { status_code, body } or {} on transport error.\n * - input.transport_error: object (Tray step error) or {} when received.\n * - input.loop_index: number, 0-based loop index.\n * - input.max_attempts: number.\n * - input.idempotent: boolean.\n * - input.expected_environment: string.\n *\n * OUTPUT:\n * - \"attempt\": number, 1-based.\n * - \"kind\": string, \"received\" | \"transport\".\n * - \"ok\": boolean.\n * - \"status_code\": number, 0 when nothing was received.\n * - \"body\": object or string, normalized response body.\n * - \"classification\": string.\n * - \"retryable\": boolean, the class allows a retry.\n * - \"uncertain\": boolean, a write may or may not have happened.\n * - \"should_break\": boolean, stop the retry loop.\n * - \"provider_message\": string, the provider's own error message.\n * -----------------------------------------------------------\n */\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction normalizeBody(raw_body) {\n  if (isPlainObject(raw_body)) return raw_body;\n  if (typeof raw_body === \"string\") {\n    const trimmed = raw_body.trim();\n    if (trimmed.startsWith(\"{\")) {\n      try {\n        const parsed = JSON.parse(trimmed);\n        if (isPlainObject(parsed)) return parsed;\n      } catch {\n        return trimmed;\n      }\n    }\n    return trimmed;\n  }\n  return \"\";\n}\n\nfunction providerMessage(body) {\n  if (isPlainObject(body) && isPlainObject(body.error)) return normalizeString(body.error.message);\n  return \"\";\n}\n\nfunction classifyReceived(status_code, body, idempotent, expected_environment) {\n  const is_object = isPlainObject(body);\n  if (status_code >= 200 && status_code < 300) {\n    if (!is_object) {\n      return { \"classification\": \"malformed_response\", \"ok\": false, \"retryable\": false, \"uncertain\": !idempotent };\n    }\n    if (normalizeString(body.environment) !== expected_environment) {\n      return { \"classification\": \"environment_mismatch\", \"ok\": false, \"retryable\": false, \"uncertain\": !idempotent };\n    }\n    return { \"classification\": \"success\", \"ok\": true, \"retryable\": false, \"uncertain\": false };\n  }\n  if (status_code === 429) {\n    return { \"classification\": \"rate_limited\", \"ok\": false, \"retryable\": true, \"uncertain\": false };\n  }\n  if (status_code >= 500) {\n    return { \"classification\": \"server_error\", \"ok\": false, \"retryable\": idempotent, \"uncertain\": !idempotent };\n  }\n  if (status_code === 409 && is_object && isPlainObject(body.error) && body.error.code === \"environment_mismatch\") {\n    return { \"classification\": \"environment_mismatch\", \"ok\": false, \"retryable\": false, \"uncertain\": false };\n  }\n  if (status_code === 401 || status_code === 403) {\n    return { \"classification\": \"unauthorized\", \"ok\": false, \"retryable\": false, \"uncertain\": false };\n  }\n  return { \"classification\": \"rejected\", \"ok\": false, \"retryable\": false, \"uncertain\": false };\n}\n\nfunction classifyTransport(transport_error, idempotent) {\n  const error_text = JSON.stringify(transport_error || {}).toLowerCase();\n  if (/timed out|timeout|etimedout|esockettimedout/.test(error_text)) {\n    return { \"classification\": \"timeout\", \"ok\": false, \"retryable\": idempotent, \"uncertain\": !idempotent };\n  }\n  if (/econnrefused|connection refused/.test(error_text)) {\n    return { \"classification\": \"connection_refused\", \"ok\": false, \"retryable\": true, \"uncertain\": false };\n  }\n  // DNS, TLS and unknown failures: not retried; a write stays uncertain.\n  return { \"classification\": \"transport_error\", \"ok\": false, \"retryable\": false, \"uncertain\": !idempotent };\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const loop_index = typeof input.loop_index === \"number\" ? input.loop_index : 0;\n  const max_attempts = Number.isInteger(input.max_attempts) && input.max_attempts > 0 ? input.max_attempts : 1;\n  const idempotent = input.idempotent === true;\n  const response = isPlainObject(input.response) ? input.response : {};\n  const is_received = typeof response.status_code === \"number\";\n\n  const output = {\n    \"attempt\": loop_index + 1,\n    \"kind\": is_received ? \"received\" : \"transport\",\n    \"ok\": false,\n    \"status_code\": is_received ? response.status_code : 0,\n    \"body\": \"\",\n    \"classification\": \"transport_error\",\n    \"retryable\": false,\n    \"uncertain\": !idempotent,\n    \"should_break\": true,\n    \"provider_message\": \"\",\n  };\n\n  try {\n    let verdict;\n    if (is_received) {\n      output.body = normalizeBody(response.body);\n      output.provider_message = providerMessage(output.body);\n      verdict = classifyReceived(response.status_code, output.body, idempotent, normalizeString(input.expected_environment));\n    } else {\n      verdict = classifyTransport(input.transport_error, idempotent);\n      output.provider_message = isPlainObject(input.transport_error) ? normalizeString(input.transport_error.message).slice(0, 300) : \"\";\n    }\n\n    output.ok = verdict.ok;\n    output.classification = verdict.classification;\n    output.retryable = verdict.retryable;\n    output.uncertain = verdict.uncertain;\n    output.should_break = !verdict.retryable || output.attempt >= max_attempts;\n    return output;\n  } catch {\n    output.should_break = true;\n    return output;\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Classifies the received status/body and decides retry or stop."
+        },
+        "boolean-condition-2": {
+          "title": "Stop After Response?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.should_break"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "break-loop-1": {
+          "title": "Exit Retry Loop",
+          "connector": {
+            "name": "break-loop",
+            "version": "1.1"
+          },
+          "operation": "break",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "delay-1": {
+          "title": "Wait Before Retry",
+          "connector": {
+            "name": "delay",
+            "version": "1.0"
+          },
+          "operation": "delay",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "time_unit": {
+              "type": "string",
+              "value": "seconds"
+            },
+            "delay_value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.retry_delay_seconds"
+            }
+          },
+          "description": "Fixed retry delay from Config Data."
+        },
+        "script-3": {
+          "title": "Classify Transport Failure",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "response"
+                    },
+                    "value": {
+                      "type": "object",
+                      "value": {}
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "transport_error"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.errors.http-client-1",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "loop_index"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.loop-1.index"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "max_attempts"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.max_attempts"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "idempotent"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.idempotent"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "expected_environment"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.environment"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script classifies one HTTP attempt (a received response or a\n * transport failure) and decides whether the retry loop stops.\n * The same body runs in two steps: after a received response (success\n * path of the HTTP step) and after a transport failure (error path).\n *\n * DESCRIPTION:\n * 0) Derives the attempt number from the loop index (0-based).\n * 1) Classifies: success, rate_limited, server_error, unauthorized,\n *    rejected, environment_mismatch, malformed_response, timeout,\n *    connection_refused, transport_error.\n * 2) Retry rule: 429 and refused connections are always retryable (the\n *    provider did not act). Timeouts and 5xx are retryable only for\n *    idempotent requests; for a write they are \"uncertain\" and never\n *    retried here, because the write may have happened.\n * 3) Stops when the result is final or the attempt budget is used.\n *\n * EXTERNAL USAGE:\n * - input.response / input.transport_error: what the provider returned or\n *   how the connection failed; they decide classification and retry.\n *\n * EXPECTED INPUT:\n * - input.response: object { status_code, body } or {} on transport error.\n * - input.transport_error: object (Tray step error) or {} when received.\n * - input.loop_index: number, 0-based loop index.\n * - input.max_attempts: number.\n * - input.idempotent: boolean.\n * - input.expected_environment: string.\n *\n * OUTPUT:\n * - \"attempt\": number, 1-based.\n * - \"kind\": string, \"received\" | \"transport\".\n * - \"ok\": boolean.\n * - \"status_code\": number, 0 when nothing was received.\n * - \"body\": object or string, normalized response body.\n * - \"classification\": string.\n * - \"retryable\": boolean, the class allows a retry.\n * - \"uncertain\": boolean, a write may or may not have happened.\n * - \"should_break\": boolean, stop the retry loop.\n * - \"provider_message\": string, the provider's own error message.\n * -----------------------------------------------------------\n */\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction normalizeBody(raw_body) {\n  if (isPlainObject(raw_body)) return raw_body;\n  if (typeof raw_body === \"string\") {\n    const trimmed = raw_body.trim();\n    if (trimmed.startsWith(\"{\")) {\n      try {\n        const parsed = JSON.parse(trimmed);\n        if (isPlainObject(parsed)) return parsed;\n      } catch {\n        return trimmed;\n      }\n    }\n    return trimmed;\n  }\n  return \"\";\n}\n\nfunction providerMessage(body) {\n  if (isPlainObject(body) && isPlainObject(body.error)) return normalizeString(body.error.message);\n  return \"\";\n}\n\nfunction classifyReceived(status_code, body, idempotent, expected_environment) {\n  const is_object = isPlainObject(body);\n  if (status_code >= 200 && status_code < 300) {\n    if (!is_object) {\n      return { \"classification\": \"malformed_response\", \"ok\": false, \"retryable\": false, \"uncertain\": !idempotent };\n    }\n    if (normalizeString(body.environment) !== expected_environment) {\n      return { \"classification\": \"environment_mismatch\", \"ok\": false, \"retryable\": false, \"uncertain\": !idempotent };\n    }\n    return { \"classification\": \"success\", \"ok\": true, \"retryable\": false, \"uncertain\": false };\n  }\n  if (status_code === 429) {\n    return { \"classification\": \"rate_limited\", \"ok\": false, \"retryable\": true, \"uncertain\": false };\n  }\n  if (status_code >= 500) {\n    return { \"classification\": \"server_error\", \"ok\": false, \"retryable\": idempotent, \"uncertain\": !idempotent };\n  }\n  if (status_code === 409 && is_object && isPlainObject(body.error) && body.error.code === \"environment_mismatch\") {\n    return { \"classification\": \"environment_mismatch\", \"ok\": false, \"retryable\": false, \"uncertain\": false };\n  }\n  if (status_code === 401 || status_code === 403) {\n    return { \"classification\": \"unauthorized\", \"ok\": false, \"retryable\": false, \"uncertain\": false };\n  }\n  return { \"classification\": \"rejected\", \"ok\": false, \"retryable\": false, \"uncertain\": false };\n}\n\nfunction classifyTransport(transport_error, idempotent) {\n  const error_text = JSON.stringify(transport_error || {}).toLowerCase();\n  if (/timed out|timeout|etimedout|esockettimedout/.test(error_text)) {\n    return { \"classification\": \"timeout\", \"ok\": false, \"retryable\": idempotent, \"uncertain\": !idempotent };\n  }\n  if (/econnrefused|connection refused/.test(error_text)) {\n    return { \"classification\": \"connection_refused\", \"ok\": false, \"retryable\": true, \"uncertain\": false };\n  }\n  // DNS, TLS and unknown failures: not retried; a write stays uncertain.\n  return { \"classification\": \"transport_error\", \"ok\": false, \"retryable\": false, \"uncertain\": !idempotent };\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const loop_index = typeof input.loop_index === \"number\" ? input.loop_index : 0;\n  const max_attempts = Number.isInteger(input.max_attempts) && input.max_attempts > 0 ? input.max_attempts : 1;\n  const idempotent = input.idempotent === true;\n  const response = isPlainObject(input.response) ? input.response : {};\n  const is_received = typeof response.status_code === \"number\";\n\n  const output = {\n    \"attempt\": loop_index + 1,\n    \"kind\": is_received ? \"received\" : \"transport\",\n    \"ok\": false,\n    \"status_code\": is_received ? response.status_code : 0,\n    \"body\": \"\",\n    \"classification\": \"transport_error\",\n    \"retryable\": false,\n    \"uncertain\": !idempotent,\n    \"should_break\": true,\n    \"provider_message\": \"\",\n  };\n\n  try {\n    let verdict;\n    if (is_received) {\n      output.body = normalizeBody(response.body);\n      output.provider_message = providerMessage(output.body);\n      verdict = classifyReceived(response.status_code, output.body, idempotent, normalizeString(input.expected_environment));\n    } else {\n      verdict = classifyTransport(input.transport_error, idempotent);\n      output.provider_message = isPlainObject(input.transport_error) ? normalizeString(input.transport_error.message).slice(0, 300) : \"\";\n    }\n\n    output.ok = verdict.ok;\n    output.classification = verdict.classification;\n    output.retryable = verdict.retryable;\n    output.uncertain = verdict.uncertain;\n    output.should_break = !verdict.retryable || output.attempt >= max_attempts;\n    return output;\n  } catch {\n    output.should_break = true;\n    return output;\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Same classifier for timeouts, refused connections and other transport errors."
+        },
+        "boolean-condition-3": {
+          "title": "Stop After Transport Failure?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result.should_break"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "break-loop-2": {
+          "title": "Exit Retry Loop After Transport Failure",
+          "connector": {
+            "name": "break-loop",
+            "version": "1.1"
+          },
+          "operation": "break",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "delay-2": {
+          "title": "Wait Before Retry After Transport Failure",
+          "connector": {
+            "name": "delay",
+            "version": "1.0"
+          },
+          "operation": "delay",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "time_unit": {
+              "type": "string",
+              "value": "seconds"
+            },
+            "delay_value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.retry_delay_seconds"
+            }
+          },
+          "description": "Fixed retry delay from Config Data."
+        },
+        "script-4": {
+          "title": "Build Response Contract",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "preparation"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "received"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "transport"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script builds the one response contract every caller of the shared\n * HTTP hop receives, and decides whether this hop records the failure.\n *\n * DESCRIPTION:\n * 0) Picks the final attempt: the received and transport classifiers keep\n *    their last output across loop iterations, so the higher attempt wins.\n * 1) Builds { ok, status_code, body, classification, uncertain, attempts,\n *    provider_message, failure_reported, message }.\n * 2) Ownership rule: a definitive failure (or a refusal) is recorded here,\n *    once, and callers never record it again. An uncertain write is NOT\n *    recorded here: the caller owns reconciliation and records its outcome.\n *\n * EXTERNAL USAGE:\n * - input.received / input.transport: classifier outputs derived from the\n *   provider responses.\n *\n * EXPECTED INPUT:\n * - input.preparation: object, output of the prepare step.\n * - input.received: object, last received-response classification or {}.\n * - input.transport: object, last transport-failure classification or {}.\n *\n * OUTPUT:\n * - \"contract\": object, returned to the caller.\n * - \"needs_report\": boolean.\n * - \"error_record_input\": object, error contract for the Ops reporter.\n * -----------------------------------------------------------\n */\n\nconst SERVICE_NAME = \"Acme mock provider\";\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction attemptOf(classification) {\n  return Number.isInteger(classification.attempt) ? classification.attempt : 0;\n}\n\nfunction pickFinalAttempt(received, transport) {\n  if (attemptOf(received) === 0 && attemptOf(transport) === 0) return null;\n  return attemptOf(received) >= attemptOf(transport) ? received : transport;\n}\n\nfunction describe(contract, operation) {\n  if (contract.ok) return operation + \" succeeded after \" + String(contract.attempts) + \" attempt(s).\";\n  const status_text = contract.status_code > 0 ? \"HTTP \" + String(contract.status_code) : contract.classification.replace(/_/g, \" \");\n  const retry_text = contract.attempts > 1 ? \" after \" + String(contract.attempts) + \" attempts\" : \"\";\n  const uncertain_text = contract.uncertain ? \" The write may have happened; the caller must reconcile before any retry.\" : \"\";\n  return operation + \" failed with \" + status_text + retry_text + \".\" + uncertain_text;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const preparation = isPlainObject(input.preparation) ? input.preparation : {};\n  const received = isPlainObject(input.received) ? input.received : {};\n  const transport = isPlainObject(input.transport) ? input.transport : {};\n  const context = isPlainObject(preparation.context) ? preparation.context : {};\n  const operation = normalizeString(preparation.operation);\n\n  const contract = {\n    \"ok\": false,\n    \"operation\": operation,\n    \"status_code\": 0,\n    \"body\": {},\n    \"classification\": \"\",\n    \"uncertain\": false,\n    \"attempts\": 0,\n    \"provider_message\": \"\",\n    \"failure_reported\": false,\n    \"message\": \"\",\n  };\n\n  if (preparation.should_send !== true) {\n    const refusal = isPlainObject(preparation.refusal) ? preparation.refusal : {};\n    contract.classification = normalizeString(refusal.classification) || \"invalid_request\";\n    contract.message = \"Request not sent: \" + (normalizeString(refusal.message) || \"the request was refused.\");\n  } else {\n    const final_attempt = pickFinalAttempt(received, transport);\n    if (final_attempt === null) {\n      contract.classification = \"transport_error\";\n      contract.uncertain = preparation.idempotent !== true;\n      contract.message = \"No attempt result is available for \" + operation + \".\";\n    } else {\n      contract.ok = final_attempt.ok === true;\n      contract.status_code = typeof final_attempt.status_code === \"number\" ? final_attempt.status_code : 0;\n      contract.body = final_attempt.body === undefined ? {} : final_attempt.body;\n      contract.classification = normalizeString(final_attempt.classification);\n      contract.uncertain = final_attempt.uncertain === true;\n      contract.attempts = attemptOf(final_attempt);\n      contract.provider_message = normalizeString(final_attempt.provider_message);\n      contract.message = describe(contract, operation);\n    }\n  }\n\n  const needs_report = !contract.ok && !contract.uncertain;\n  contract.failure_reported = needs_report;\n\n  return {\n    \"contract\": contract,\n    \"needs_report\": needs_report,\n    \"error_record_input\": {\n      \"source_workflow\": normalizeString(context.source_workflow),\n      \"stage\": \"http:\" + operation,\n      \"error_type\": contract.classification,\n      \"service\": SERVICE_NAME,\n      \"operation\": operation,\n      \"status_code\": contract.status_code,\n      \"provider_message\": contract.provider_message,\n      \"summary\": contract.message,\n      \"business_reference\": normalizeString(context.business_reference),\n      \"correlation_id\": normalizeString(context.correlation_id),\n      \"caller_execution_log_url\": normalizeString(context.execution_log_url),\n      \"severity\": \"error\",\n      \"do_not_replay\": false,\n      \"details\": { \"attempts\": contract.attempts },\n    },\n  };\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "One contract for every caller; decides whether this hop records the failure."
+        },
+        "boolean-condition-4": {
+          "title": "Record Failure Here?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-4.result.needs_report"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-1": {
+          "title": "Record HTTP Failure Once",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "error": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-4.result.error_record_input"
+                },
+                "caller_execution_log_url": {
+                  "type": "jsonpath",
+                  "value": "$.env.execution_log_url"
+                }
+              }
+            }
+          },
+          "description": "Hands the error contract to the single Ops record builder: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER/edit"
+        },
+        "callable-workflow-response-1": {
+          "title": "Return Response Contract",
+          "connector": {
+            "name": "callable-workflow-response",
+            "version": "1.0"
+          },
+          "operation": "response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "response": {
+              "type": "jsonpath",
+              "value": "$.steps.script-4.result.contract"
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": [
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER",
+          "name": "[DEMO] Ops - Error Handler And Alert"
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

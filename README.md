@@ -40,6 +40,8 @@ This repository is my software development portfolio. It contains a curated set 
    * Model Context Protocol server (official Python SDK) exposing tools, resources and prompts for CNPJ/CPF validation, NF-e access key and XML parsing, consistency audit, tax calculation and CBS/IBS reform simulation; stdio and streamable HTTP with bearer auth
 6. LangGraph AP Reconciliation Agent `LangGraph-AP-Reconciliation-Agent`
    * Stateful LangGraph agent for three-way invoice matching: durable SQLite checkpoints, human-in-the-loop interrupts, idempotent side effects, Langfuse tracing, and a golden-set evaluation that scores decisions and trajectories and gates CI
+7. Tray.ai Workflow Patterns `Tray-Workflow-Patterns`
+   * Nine importable Tray.ai workflows run end to end in a live workspace: LLM extraction with deterministic validation, source grounding and bounded self-repair, uncertain-write reconciliation, durable queue with idempotent finalize, shared HTTP hop with bounded retry, and offline evaluation
 
 ### Enterprise tax and SAP focused projects
 
@@ -114,6 +116,8 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
    * Servidor Model Context Protocol (SDK oficial em Python) com tools, resources e prompts para validação de CNPJ/CPF, chave de acesso e XML de NF-e, auditoria de consistência, cálculo de tributos e simulação da reforma CBS/IBS; stdio e streamable HTTP com autenticação bearer
 6. Agente de Conciliação de Contas a Pagar com LangGraph `LangGraph-AP-Reconciliation-Agent`
    * Agente LangGraph com estado para three-way match de faturas: checkpoints duráveis em SQLite, interrupções para revisão humana, efeitos colaterais idempotentes, tracing com Langfuse e avaliação com golden set que mede decisões e trajetórias e bloqueia o CI
+7. Padrões de Workflow no Tray.ai `Tray-Workflow-Patterns`
+   * Nove workflows importáveis do Tray.ai executados de ponta a ponta num workspace real: extração com LLM e validação determinística, rastreabilidade à fonte e auto-reparo limitado, reconciliação de escrita incerta, fila durável com finalização idempotente, hop HTTP compartilhado com retry limitado e avaliação offline
 
 ### Projetos empresariais de impostos e integração com SAP
 
@@ -150,4 +154,4 @@ Alguns projetos são proprietários e mostram somente documentação. O código 
 * Localização: Brasil
 * Idiomas: Português nativo, Inglês profissional
 
-Last update: 2026-12-01
+Last update: 2026-12-09

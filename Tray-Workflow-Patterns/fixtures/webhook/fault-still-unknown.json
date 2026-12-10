@@ -1,0 +1,25 @@
+{
+  "description": "orders.create times out (write happened) and the reconciliation lookup keeps failing: still_unknown, unit needs_review, batch stops, record says do not replay.",
+  "auth_case": "valid_secret",
+  "headers": {},
+  "body": {
+    "event_id": "evt-1005",
+    "event_type": "email.received",
+    "occurred_at": "2026-12-01T10:00:00Z",
+    "data": {
+      "message_id": "msg-1005",
+      "from": "orders@northwind.example",
+      "subject": "Purchase order",
+      "body_text": "Hello Acme team,\n\nPlease process the order below.\n\nPO Number: PO-10026\nSupplier: Northwind Fasteners\nCurrency: USD\nDeliver by: 15 Jan 2027\nShip to: Springfield Dock 1\nItems:\n- SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12\n- SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05\n\nThanks,\nDana (Northwind order desk)",
+      "test_controls": {
+        "create_fault": "delay",
+        "reconcile_lookup_fault": "server_error"
+      }
+    }
+  },
+  "expected": {
+    "http_status": 202,
+    "code": "staged",
+    "worker_status": "still_unknown"
+  }
+}

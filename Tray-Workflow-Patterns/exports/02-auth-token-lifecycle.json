@@ -1,0 +1,396 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "430e2c4f-260c-5750-9a2f-713b13fb5c4e",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "ff67249c-37ce-5097-baec-1de5ac642efc",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "46e976bb-067a-5185-b0be-1c9d79de2971",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Auth - Token Lifecycle",
+      "description": "Every 45 minutes: logs in through the shared HTTP hop, computes an absolute expiry minus a safety margin, and stores the token record in Project storage. Readers never log in themselves.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "call-workflow-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "storage-1",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": [
+              {
+                "name": "boolean-condition-2",
+                "type": "branch",
+                "content": {
+                  "true": [
+                    {
+                      "name": "call-workflow-2",
+                      "type": "normal",
+                      "content": {}
+                    }
+                  ],
+                  "false": []
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Every 45 Minutes",
+          "connector": {
+            "name": "scheduled",
+            "version": "3.5"
+          },
+          "operation": "simple",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "synchronous": {
+              "type": "boolean",
+              "value": false
+            },
+            "public_url": {
+              "type": "jsonpath",
+              "value": "$.env.public_url"
+            },
+            "interval": {
+              "type": "integer",
+              "value": 45
+            },
+            "time_unit": {
+              "type": "string",
+              "value": "minutes"
+            }
+          }
+        },
+        "call-workflow-1": {
+          "title": "Log In Through Shared HTTP Hop",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "auth.login"
+                },
+                "body": {
+                  "type": "object",
+                  "value": {
+                    "action": {
+                      "type": "string",
+                      "value": "auth.login"
+                    },
+                    "client_id": {
+                      "type": "jsonpath",
+                      "value": "$.config.mock_client_id"
+                    }
+                  }
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "string",
+                      "value": "mock-provider-token"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls auth.login through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "script-1": {
+          "title": "Compute Token Expiry",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "login_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "margin_seconds"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.token_refresh_margin_seconds",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script turns the login response contract from the shared HTTP hop\n * into a storable token record with an absolute expiry and an earlier\n * \"usable until\" instant, or into an alert when no usable token exists.\n *\n * DESCRIPTION:\n * 0) Validates the refresh safety margin from Config Data.\n * 1) Reads the hop contract; an HTTP failure was already recorded by the\n *    hop (failure_reported) and is not recorded again here.\n * 2) Validates access_token and expires_in.\n * 3) Computes obtained_at, expires_at and usable_until (expiry - margin).\n *\n * EXTERNAL USAGE:\n * - input.login_contract: shared HTTP hop contract for auth.login; its body\n *   carries the token lifetime.\n *\n * EXPECTED INPUT:\n * - input.login_contract: object { ok, status_code, body, failure_reported }.\n * - input.margin_seconds: string or number, refresh safety margin.\n *\n * OUTPUT:\n * - \"valid\": boolean, a usable token record was built.\n * - \"technical_failure\": boolean.\n * - \"should_continue\": boolean, safe to write the token record.\n * - \"message\": string.\n * - \"token_record\": object, always the same keys (empty values on failure).\n * - \"needs_alert\": boolean, a failure not yet recorded by the hop.\n * - \"alert_entry\": object, error contract for the Ops reporter.\n * - \"meta\": object, safe trace context (never the token value).\n * -----------------------------------------------------------\n */\n\nconst MIN_MARGIN_SECONDS = 0;\nconst MAX_MARGIN_SECONDS = 3600;\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction parseInteger(value) {\n  if (typeof value === \"number\" && Number.isInteger(value)) return value;\n  if (typeof value === \"string\" && /^\\d+$/.test(value.trim())) return Number(value.trim());\n  return null;\n}\n\nfunction emptyTokenRecord() {\n  return {\n    \"access_token\": \"\",\n    \"token_type\": \"\",\n    \"obtained_at\": \"\",\n    \"expires_at\": \"\",\n    \"usable_until\": \"\",\n    \"usable_until_epoch_ms\": 0,\n  };\n}\n\nfunction buildAlertEntry(summary, status_code) {\n  return {\n    \"source_workflow\": \"[DEMO] Auth - Token Lifecycle\",\n    \"stage\": \"token_refresh\",\n    \"error_type\": summary === \"\" ? \"\" : \"technical_failure\",\n    \"service\": \"Token lifecycle\",\n    \"operation\": \"auth.login\",\n    \"status_code\": status_code,\n    \"provider_message\": \"\",\n    \"summary\": summary,\n    \"business_reference\": \"mock-provider-token\",\n    \"correlation_id\": \"\",\n    \"severity\": \"error\",\n    \"do_not_replay\": false,\n    \"details\": {},\n  };\n}\n\nfunction buildOutput() {\n  return {\n    \"valid\": true,\n    \"technical_failure\": false,\n    \"should_continue\": true,\n    \"message\": \"\",\n    \"token_record\": emptyTokenRecord(),\n    \"needs_alert\": false,\n    \"alert_entry\": buildAlertEntry(\"\", 0),\n    \"meta\": {},\n  };\n}\n\nfunction fail(output, message, already_reported, status_code) {\n  output.valid = false;\n  output.technical_failure = true;\n  output.should_continue = false;\n  output.message = message;\n  output.token_record = emptyTokenRecord();\n  output.needs_alert = !already_reported;\n  output.alert_entry = buildAlertEntry(message, status_code);\n  return output;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const output = buildOutput();\n\n  try {\n    // ----------------------------\n    // Configuration\n    // ----------------------------\n    const margin_seconds = parseInteger(input.margin_seconds);\n    if (margin_seconds === null || margin_seconds < MIN_MARGIN_SECONDS || margin_seconds > MAX_MARGIN_SECONDS) {\n      return fail(output, \"Config token_refresh_margin_seconds must be an integer between 0 and 3600.\", false, 0);\n    }\n\n    // ----------------------------\n    // Hop Contract\n    // ----------------------------\n    const contract = isPlainObject(input.login_contract) ? input.login_contract : {};\n    const status_code = typeof contract.status_code === \"number\" ? contract.status_code : 0;\n    output.meta = { \"status_code\": status_code, \"classification\": typeof contract.classification === \"string\" ? contract.classification : \"\" };\n    if (contract.ok !== true) {\n      return fail(output, \"Mock provider login did not succeed (\" + (output.meta.classification || \"no contract\") + \").\", contract.failure_reported === true, status_code);\n    }\n\n    const body = isPlainObject(contract.body) ? contract.body : {};\n    const access_token = typeof body.access_token === \"string\" ? body.access_token.trim() : \"\";\n    const expires_in = parseInteger(body.expires_in);\n    if (access_token === \"\") {\n      return fail(output, \"Mock provider login response has no access_token.\", false, status_code);\n    }\n    if (expires_in === null || expires_in <= 0) {\n      return fail(output, \"Mock provider login response has no positive expires_in.\", false, status_code);\n    }\n    if (margin_seconds >= expires_in) {\n      return fail(output, \"Refresh margin is not shorter than the token lifetime; the token would never be usable.\", false, status_code);\n    }\n\n    // ----------------------------\n    // Expiry Math\n    // Absolute instants are stored so readers never need the login time.\n    // ----------------------------\n    const obtained_epoch_ms = Date.now();\n    const expires_epoch_ms = obtained_epoch_ms + expires_in * 1000;\n    const usable_until_epoch_ms = expires_epoch_ms - margin_seconds * 1000;\n\n    output.token_record = {\n      \"access_token\": access_token,\n      \"token_type\": typeof body.token_type === \"string\" && body.token_type !== \"\" ? body.token_type : \"Bearer\",\n      \"obtained_at\": new Date(obtained_epoch_ms).toISOString(),\n      \"expires_at\": new Date(expires_epoch_ms).toISOString(),\n      \"usable_until\": new Date(usable_until_epoch_ms).toISOString(),\n      \"usable_until_epoch_ms\": usable_until_epoch_ms,\n    };\n    output.message = \"Token refreshed.\";\n    output.meta = {\n      \"status_code\": status_code,\n      \"classification\": \"success\",\n      \"expires_in_seconds\": expires_in,\n      \"margin_seconds\": margin_seconds,\n      \"usable_until\": output.token_record.usable_until,\n    };\n    return output;\n  } catch {\n    return fail(output, \"Unexpected failure while computing the token expiry.\", false, 0);\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Token record with expires_at and usable_until (expiry minus margin)."
+        },
+        "boolean-condition-1": {
+          "title": "Token Record Valid?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_continue"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-1": {
+          "title": "Store Access Token Record",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_mock_access_token"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.token_record"
+            }
+          },
+          "description": "Writes the token record read by the shared HTTP hop."
+        },
+        "boolean-condition-2": {
+          "title": "Failure Not Yet Recorded?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.needs_alert"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-2": {
+          "title": "Record Token Refresh Failure",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "error": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.alert_entry"
+                },
+                "caller_execution_log_url": {
+                  "type": "jsonpath",
+                  "value": "$.env.execution_log_url"
+                }
+              }
+            }
+          },
+          "description": "Hands the error contract to the single Ops record builder: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER/edit"
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": [
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP",
+          "name": "[DEMO] Shared - HTTP Request With Retry"
+        },
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER",
+          "name": "[DEMO] Ops - Error Handler And Alert"
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

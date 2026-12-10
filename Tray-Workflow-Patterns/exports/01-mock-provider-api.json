@@ -1,0 +1,402 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "3cdb292d-31cf-59a0-ac33-1d8b962d1a1a",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "f902a317-3581-5226-b7f8-dad7db08788b",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "1c348bc5-f641-55ab-aa15-7f716c95b26a",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Mock Provider API",
+      "description": "Simulated identity, LLM, reference-data and order APIs for the Acme Supply demo, with failures on demand (429, 5xx, delay, malformed body, lost response). Stateful: created orders live in Project storage.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "storage-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "storage-2",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "boolean-condition-2",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "delay-1",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "trigger-reply-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Mock API Request",
+          "connector": {
+            "name": "webhook",
+            "version": "2.3"
+          },
+          "operation": "webhook_with_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "allow_cors": {
+              "type": "boolean",
+              "value": false
+            },
+            "token": {
+              "type": "jsonpath",
+              "value": "$.config.mock_provider_csrf_token"
+            }
+          }
+        },
+        "storage-1": {
+          "title": "Read Mock Provider State",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_mock_provider_state"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {}
+            }
+          },
+          "description": "Created orders and fault counters, written by this workflow: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__MOCK_PROVIDER/edit"
+        },
+        "script-1": {
+          "title": "Route Mock Action",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "body"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.body",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "headers"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.headers",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "state"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-1.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "environment"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.acme_environment",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "delay_seconds"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.mock_delay_seconds",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script simulates the external Acme Supply providers (identity, LLM,\n * reference data and order API) inside the Tray workspace, including\n * failures on demand, and returns the reply plus the new provider state.\n *\n * DESCRIPTION:\n * 0) Environment guard: the caller's x-acme-environment must equal this\n *    provider's configured environment, checked before any action (409).\n * 1) Routes on \"action\": auth.login, llm.extract, reference.list,\n *    orders.create, orders.lookup. Anything else returns 404.\n * 2) Requires a mock access token in the Authorization header for every action except auth.login.\n * 3) Applies the request's \"fault\" (see FAULTS below). \"once\" faults are\n *    counted per request_key in the stored state, so a retry succeeds.\n * 4) orders.create is deliberately NOT idempotent: every successful call\n *    creates a new order. Callers must find-before-create and reconcile.\n *\n * EXTERNAL USAGE:\n * - input.state: Project storage value written by this workflow; holds the\n *   created orders and the fault counters.\n *\n * EXPECTED INPUT:\n * - input.body: object, webhook request body.\n * - input.headers: object, webhook request headers.\n * - input.state: object, stored provider state.\n * - input.environment: string, Config Data acme_environment.\n * - input.delay_seconds: string or number, Config Data mock_delay_seconds.\n *\n * OUTPUT:\n * - \"status_code\": number, HTTP status for the trigger reply.\n * - \"body\": object, or string for the \"malformed\" fault.\n * - \"state_changed\": boolean, the state must be written back.\n * - \"state\": object, the provider state to store.\n * - \"should_delay\": boolean, wait before replying.\n * - \"delay_seconds\": number, seconds to wait (0 = none).\n * -----------------------------------------------------------\n */\n\nconst REPLAY_MARKER = \"VALIDATION ERRORS FROM PREVIOUS ATTEMPT\";\nconst DOCUMENT_START = \"<<<DOCUMENT\";\nconst DOCUMENT_END = \"DOCUMENT>>>\";\nconst TOKEN_PREFIX = \"mock-\";\nconst TOKEN_LIFETIME_SECONDS = 3600;\nconst DEFAULT_DELAY_SECONDS = 30;\nconst MAX_DELAY_SECONDS = 120;\n\n// Faults a caller may request per action. Anything else is ignored.\nconst FAULTS = {\n  \"llm.extract\": [\"none\", \"server_error_once\", \"delay\", \"malformed\"],\n  \"orders.create\": [\"none\", \"rate_limited_once\", \"server_error\", \"delay\", \"lost_response\", \"malformed\", \"reject\"],\n  \"orders.lookup\": [\"none\", \"server_error\"],\n  \"reference.list\": [\"none\", \"server_error_once\"],\n};\n\n// The destination's own reference lists. \"L\" (litre) is deliberately not\n// accepted, so a correct mapping to an unsupported code is still rejected.\nconst REFERENCE_DATA = {\n  \"units\": [\"EA\", \"BX\", \"CS\", \"KG\", \"M\"],\n  \"currencies\": [\"USD\", \"EUR\", \"GBP\"],\n  \"sites\": [\"SPR-DOCK-1\", \"SPR-DOCK-4\", \"RIV-MAIN\"],\n};\n\nconst MODELS = {\n  \"acme-extract-v2\": { \"status\": \"active\", \"message\": \"\" },\n  \"acme-extract-v1\": { \"status\": \"deprecated\", \"message\": \"Model acme-extract-v1 is deprecated and will be retired on 2027-03-31; migrate to acme-extract-v2.\" },\n  \"acme-extract-v0\": { \"status\": \"retired\", \"message\": \"Model acme-extract-v0 was retired on 2026-10-01 and no longer accepts requests; use acme-extract-v2.\" },\n};\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction parseInteger(value) {\n  if (typeof value === \"number\" && Number.isInteger(value)) return value;\n  if (typeof value === \"string\" && /^\\d+$/.test(value.trim())) return Number(value.trim());\n  return null;\n}\n\nfunction lowerCaseHeaders(raw_headers) {\n  const headers = {};\n  if (!isPlainObject(raw_headers)) return headers;\n  for (const header_name of Object.keys(raw_headers)) {\n    headers[header_name.toLowerCase()] = raw_headers[header_name];\n  }\n  return headers;\n}\n\nfunction normalizeState(raw_state) {\n  const state = isPlainObject(raw_state) ? raw_state : {};\n  return {\n    \"orders\": Array.isArray(state.orders) ? state.orders.slice() : [],\n    \"fault_hits\": isPlainObject(state.fault_hits) ? Object.assign({}, state.fault_hits) : {},\n    \"order_sequence\": Number.isInteger(state.order_sequence) ? state.order_sequence : 0,\n  };\n}\n\nfunction hasMockBearer(headers) {\n  const authorization = normalizeString(headers[\"authorization\"]);\n  return authorization.startsWith(\"Bearer \" + TOKEN_PREFIX)\n    && authorization.length > (\"Bearer \" + TOKEN_PREFIX).length;\n}\n\nfunction pickFault(action, value) {\n  const allowed = FAULTS[action] || [\"none\"];\n  const fault = normalizeString(value);\n  return allowed.includes(fault) ? fault : \"none\";\n}\n\nfunction buildMockToken() {\n  const random_part = Math.random().toString(36).slice(2, 12);\n  return TOKEN_PREFIX + Date.now().toString(36) + \"-\" + random_part;\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\n// ----------------------------\n// Simulated LLM\n// Reads the labelled lines of the document embedded in the prompt and\n// answers in the { \"value\", \"source\" } format the prompt asks for.\n// ----------------------------\n\nfunction extractDocument(prompt) {\n  const start = prompt.indexOf(DOCUMENT_START);\n  const end = prompt.indexOf(DOCUMENT_END);\n  if (start === -1 || end <= start) return \"\";\n  return prompt.slice(start + DOCUMENT_START.length, end).trim();\n}\n\nfunction field(value, source) {\n  return { \"value\": value, \"source\": source };\n}\n\nfunction findLabelled(lines, labels) {\n  for (const line of lines) {\n    const separator = line.indexOf(\":\");\n    if (separator === -1) continue;\n    const label = line.slice(0, separator).trim().toLowerCase();\n    if (labels.includes(label)) {\n      const value = line.slice(separator + 1).trim();\n      if (value !== \"\") return field(value, line.trim());\n    }\n  }\n  return field(null, null);\n}\n\nfunction parseItemLine(line) {\n  // Format: \"- SKU <sku> | <description> | qty <n> | unit <uom> | price <p>\"\n  const source = line.replace(/^-\\s*/, \"\").trim();\n  const parts = source.split(\"|\").map(function (part) { return part.trim(); });\n  if (parts.length !== 5 || !parts[0].startsWith(\"SKU \")) return null;\n  return {\n    \"sku\": field(parts[0].slice(4).trim(), source),\n    \"description\": field(parts[1], source),\n    \"quantity\": field(parts[2].replace(/^qty\\s+/i, \"\"), source),\n    \"unit_of_measure\": field(parts[3].replace(/^unit\\s+/i, \"\"), source),\n    \"unit_price\": field(parts[4].replace(/^price\\s+/i, \"\"), source),\n  };\n}\n\nfunction buildFaithfulAnswer(document_text) {\n  const lines = document_text.split(\"\\n\");\n  const items = [];\n  for (const line of lines) {\n    if (!line.trim().startsWith(\"-\")) continue;\n    const item = parseItemLine(line.trim());\n    if (item !== null) items.push(item);\n  }\n  return {\n    \"po_number\": findLabelled(lines, [\"po number\", \"purchase order\"]),\n    \"supplier_name\": findLabelled(lines, [\"supplier\"]),\n    \"currency\": findLabelled(lines, [\"currency\"]),\n    \"requested_delivery_date\": findLabelled(lines, [\"deliver by\", \"delivery date\"]),\n    \"ship_to\": findLabelled(lines, [\"ship to\"]),\n    \"lines\": items,\n  };\n}\n\n// The two classic failures: an \"improved\" value that is not in the source\n// and prose around the JSON.\nfunction buildImprovedAnswerText(document_text) {\n  const answer = buildFaithfulAnswer(document_text);\n  if (answer.supplier_name.value !== null) {\n    answer.supplier_name = field(answer.supplier_name.value + \" Inc.\", answer.supplier_name.source);\n  }\n  return \"Here is the extracted order:\\n\" + JSON.stringify(answer) + \"\\nI corrected the supplier's legal name.\";\n}\n\n// ----------------------------\n// END: Simulated LLM\n// ----------------------------\n\n// ----------------------------\n// Action Handlers\n// Each returns { status_code, body, delay_seconds }.\n// ----------------------------\n\nfunction reply(status_code, body) {\n  return { \"status_code\": status_code, \"body\": body, \"delay_seconds\": 0 };\n}\n\nfunction errorReply(status_code, code, message) {\n  return reply(status_code, { \"error\": { \"code\": code, \"message\": message } });\n}\n\nfunction isFirstHit(state, request_key) {\n  const hits = Number.isInteger(state.fault_hits[request_key]) ? state.fault_hits[request_key] : 0;\n  state.fault_hits[request_key] = hits + 1;\n  return hits === 0;\n}\n\nfunction handleLogin(body) {\n  if (normalizeString(body.client_id) === \"\") {\n    return errorReply(400, \"missing_client_id\", \"client_id is required.\");\n  }\n  return reply(200, {\n    \"access_token\": buildMockToken(),\n    \"token_type\": \"Bearer\",\n    \"expires_in\": TOKEN_LIFETIME_SECONDS,\n  });\n}\n\nfunction handleExtract(body, state, fault, delay_seconds) {\n  const model = normalizeString(body.model);\n  const model_info = MODELS[model];\n  if (model_info === undefined) {\n    return errorReply(404, \"model_not_found\", \"Model \" + (model || \"(empty)\") + \" does not exist.\");\n  }\n  if (model_info.status === \"retired\") {\n    return errorReply(410, \"model_retired\", model_info.message);\n  }\n\n  const prompt = normalizeString(body.prompt);\n  const attempt = body.attempt;\n  if (prompt === \"\" || !Number.isInteger(attempt) || attempt < 1) {\n    return errorReply(400, \"invalid_request\", \"prompt and a positive integer attempt are required.\");\n  }\n\n  const request_key = normalizeString(body.request_key) || \"llm-unkeyed\";\n  if (fault === \"server_error_once\" && isFirstHit(state, request_key)) {\n    return errorReply(503, \"model_overloaded\", \"The model is overloaded, try again.\");\n  }\n  if (fault === \"malformed\") return reply(200, \"<html><body>upstream proxy error</body></html>\");\n\n  const document_text = extractDocument(prompt);\n  const behavior = normalizeString(body.behavior);\n  const has_replay_context = prompt.includes(REPLAY_MARKER);\n  let output_text = JSON.stringify(buildFaithfulAnswer(document_text));\n  if (behavior === \"always_invalid\" || (behavior === \"needs_repair\" && !has_replay_context)) {\n    output_text = buildImprovedAnswerText(document_text);\n  }\n\n  const result = reply(200, {\n    \"model\": model,\n    \"attempt\": attempt,\n    \"output_text\": output_text,\n    \"warnings\": model_info.status === \"deprecated\" ? [{ \"code\": \"model_deprecated\", \"message\": model_info.message }] : [],\n  });\n  if (fault === \"delay\") result.delay_seconds = delay_seconds;\n  return result;\n}\n\nfunction handleReference(body, state, fault) {\n  const request_key = normalizeString(body.request_key) || \"reference-unkeyed\";\n  if (fault === \"server_error_once\" && isFirstHit(state, request_key)) {\n    return errorReply(503, \"reference_unavailable\", \"Reference data is temporarily unavailable.\");\n  }\n  return reply(200, {\n    \"units\": REFERENCE_DATA.units.slice(),\n    \"currencies\": REFERENCE_DATA.currencies.slice(),\n    \"sites\": REFERENCE_DATA.sites.slice(),\n  });\n}\n\nfunction handleCreateOrder(body, state, fault, delay_seconds) {\n  const external_reference = normalizeString(body.external_reference);\n  const order = isPlainObject(body.order) ? body.order : {};\n  if (fault === \"reject\" || external_reference === \"\" || normalizeString(order.po_number) === \"\") {\n    return errorReply(422, \"invalid_order\", \"external_reference and order.po_number are required.\");\n  }\n  if (fault === \"rate_limited_once\" && isFirstHit(state, \"create:\" + external_reference)) {\n    return errorReply(429, \"rate_limited\", \"Too many requests; retry later.\");\n  }\n  if (fault === \"server_error\") {\n    return errorReply(503, \"service_unavailable\", \"Order service is temporarily unavailable.\");\n  }\n\n  state.order_sequence += 1;\n  const order_id = \"ORD-\" + String(100000 + state.order_sequence);\n  state.orders.push({\n    \"order_id\": order_id,\n    \"external_reference\": external_reference,\n    \"order\": order,\n    \"created_at\": new Date().toISOString(),\n  });\n\n  // The write above has happened in every branch below.\n  if (fault === \"lost_response\") return errorReply(502, \"bad_gateway\", \"Upstream connection closed before the response was sent.\");\n  if (fault === \"malformed\") return reply(200, \"<html><body>gateway timeout page</body></html>\");\n  const result = reply(201, { \"order_id\": order_id, \"status\": \"created\", \"external_reference\": external_reference });\n  if (fault === \"delay\") result.delay_seconds = delay_seconds;\n  return result;\n}\n\nfunction handleLookup(body, state, fault) {\n  if (fault === \"server_error\") {\n    return errorReply(503, \"service_unavailable\", \"Order search is temporarily unavailable.\");\n  }\n  const external_reference = normalizeString(body.external_reference);\n  if (external_reference === \"\") {\n    return errorReply(400, \"invalid_request\", \"external_reference is required.\");\n  }\n  const matches = state.orders.filter(function (record) {\n    return record.external_reference === external_reference;\n  });\n  return reply(200, { \"found\": matches.length > 0, \"orders\": matches });\n}\n\n// ----------------------------\n// END: Action Handlers\n// ----------------------------\n\nexports.step = function (input) {\n  const original_state_text = JSON.stringify(normalizeState(input.state));\n  const state = normalizeState(input.state);\n\n  function finish(result) {\n    const state_changed = JSON.stringify(state) !== original_state_text;\n    const body = isPlainObject(result.body)\n      ? Object.assign({}, result.body, { \"environment\": normalizeString(input.environment) })\n      : result.body;\n    return {\n      \"status_code\": result.status_code,\n      \"body\": body,\n      \"state_changed\": state_changed,\n      \"state\": state,\n      \"should_delay\": result.delay_seconds > 0,\n      \"delay_seconds\": result.delay_seconds,\n    };\n  }\n\n  try {\n    const body = isPlainObject(input.body) ? input.body : {};\n    const headers = lowerCaseHeaders(input.headers);\n    const action = normalizeString(body.action);\n\n    // ----------------------------\n    // Environment Guard\n    // ----------------------------\n    const environment = normalizeString(input.environment);\n    if (environment === \"\") {\n      return finish(errorReply(503, \"provider_not_configured\", \"Provider environment is not configured.\"));\n    }\n    if (normalizeString(headers[\"x-acme-environment\"]) !== environment) {\n      return finish(errorReply(409, \"environment_mismatch\", \"Request environment does not match provider environment \" + environment + \".\"));\n    }\n\n    if (action === \"auth.login\") return finish(handleLogin(body));\n    if (![\"llm.extract\", \"reference.list\", \"orders.create\", \"orders.lookup\"].includes(action)) {\n      return finish(errorReply(404, \"unknown_action\", \"Unknown action.\"));\n    }\n    if (!hasMockBearer(headers)) {\n      return finish(errorReply(401, \"unauthorized\", \"A mock access token is required.\"));\n    }\n\n    const fault = pickFault(action, body.fault);\n    const delay_value = parseInteger(input.delay_seconds);\n    const delay_seconds = delay_value !== null && delay_value > 0 && delay_value <= MAX_DELAY_SECONDS ? delay_value : DEFAULT_DELAY_SECONDS;\n\n    if (action === \"llm.extract\") return finish(handleExtract(body, state, fault, delay_seconds));\n    if (action === \"reference.list\") return finish(handleReference(body, state, fault));\n    if (action === \"orders.create\") return finish(handleCreateOrder(body, state, fault, delay_seconds));\n    return finish(handleLookup(body, state, fault));\n  } catch {\n    return finish(errorReply(500, \"mock_failure\", \"Unexpected mock provider failure.\"));\n  }\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Environment guard, action routing, fault injection and state change."
+        },
+        "boolean-condition-1": {
+          "title": "State Changed?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.state_changed"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-2": {
+          "title": "Write Mock Provider State",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_mock_provider_state"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.state"
+            }
+          },
+          "description": "Persists created orders and fault counters."
+        },
+        "boolean-condition-2": {
+          "title": "Delay Requested?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_delay"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "delay-1": {
+          "title": "Simulate Slow Provider",
+          "connector": {
+            "name": "delay",
+            "version": "1.0"
+          },
+          "operation": "delay",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "time_unit": {
+              "type": "string",
+              "value": "seconds"
+            },
+            "delay_value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.delay_seconds"
+            }
+          },
+          "description": "Fault \"delay\": waits longer than the caller's HTTP timeout."
+        },
+        "trigger-reply-1": {
+          "title": "Reply With Mock Response",
+          "connector": {
+            "name": "trigger-reply",
+            "version": "1.1"
+          },
+          "operation": "trigger-reply",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "status": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.status_code"
+            },
+            "body": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.body"
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": []
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

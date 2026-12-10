@@ -1,0 +1,15 @@
+{
+  "name": "tray-workflow-patterns",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tray.ai workflow patterns for a fictional company (Acme Supply): importable exports, tested script steps, offline evaluation set.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node generator/build.js",
+    "check": "node generator/build.js --check",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "Unsupported event type, bad timestamp and missing data: 400 with one error per field.",
+  "auth_case": "valid_secret",
+  "headers": {},
+  "body": {
+    "event_id": "evt 3001!",
+    "event_type": "email.deleted",
+    "occurred_at": "yesterday"
+  },
+  "expected": {
+    "http_status": 400,
+    "code": "invalid_payload"
+  }
+}

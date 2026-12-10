@@ -1,0 +1,14 @@
+{
+  "PLACEHOLDER_WORKSPACE_ID": "<workspace id from the Tray URL>",
+  "PLACEHOLDER_PROJECT_ID": "<project id from the Tray URL>",
+  "PLACEHOLDER_CREATOR_ID": "<your Tray user id, or copy the creator field from any export of the target workspace>",
+  "PLACEHOLDER_WORKFLOW_ID__MOCK_PROVIDER": "<id of [DEMO] Mock Provider API>",
+  "PLACEHOLDER_WORKFLOW_ID__AUTH_TOKEN_LIFECYCLE": "<id of [DEMO] Auth - Token Lifecycle>",
+  "PLACEHOLDER_WORKFLOW_ID__INTAKE": "<id of [DEMO] Intake - Webhook Listener>",
+  "PLACEHOLDER_WORKFLOW_ID__EXTRACTION": "<id of [DEMO] Extraction - LLM With Validation And Replay>",
+  "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER": "<id of [DEMO] Ops - Error Handler And Alert>",
+  "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP": "<id of [DEMO] Shared - HTTP Request With Retry>",
+  "PLACEHOLDER_WORKFLOW_ID__QUEUE_SUPERVISOR": "<id of [DEMO] Queue - Supervisor>",
+  "PLACEHOLDER_WORKFLOW_ID__QUEUE_REPLAY": "<id of [DEMO] Queue - Replay Unit>",
+  "PLACEHOLDER_WORKFLOW_ID__ORDERS": "<id of [DEMO] Orders - Create With Reconciliation>"
+}

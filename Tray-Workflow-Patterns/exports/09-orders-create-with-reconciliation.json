@@ -1,0 +1,873 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "47dd8caa-aa14-588c-9e4b-f3638fe0342f",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "b681cfae-23e1-5200-8c9c-0cb7fea9680f",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "e3a8878d-9879-5b45-a55a-c2812ad8d2b0",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Orders - Create With Reconciliation",
+      "description": "Callable. Find-before-create by external reference, one non-idempotent create, and for an uncertain result (timeout, 5xx, unreadable reply) a wait plus read-only lookup with exact field comparison: confirmed created, confirmed absent, or still unknown (stop, do not replay).",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "call-workflow-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "call-workflow-2",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "boolean-condition-2",
+                "type": "branch",
+                "content": {
+                  "true": [
+                    {
+                      "name": "delay-1",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "call-workflow-3",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "script-2",
+                      "type": "normal",
+                      "content": {}
+                    }
+                  ],
+                  "false": []
+                }
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "boolean-condition-3",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "call-workflow-4",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        },
+        {
+          "name": "script-3",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "callable-workflow-response-1",
+          "type": "normal",
+          "content": {}
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Receive Order Request",
+          "connector": {
+            "name": "callable-trigger",
+            "version": "2.0"
+          },
+          "operation": "trigger_and_respond",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "call-workflow-1": {
+          "title": "Find Existing Order",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "orders.lookup"
+                },
+                "body": {
+                  "type": "object",
+                  "value": {
+                    "action": {
+                      "type": "string",
+                      "value": "orders.lookup"
+                    },
+                    "external_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    },
+                    "fault": {
+                      "type": "string",
+                      "value": "none"
+                    },
+                    "request_key": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    }
+                  }
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.correlation_id"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls orders.lookup through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "script-1": {
+          "title": "Decide Create",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "lookup_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "order"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.order",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "external_reference"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "create_fault"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.controls.create_fault",
+                      "fallback": {
+                        "type": "string",
+                        "value": "none"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "correlation_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.correlation_id",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script is the find-before-create gate: from a read-only lookup by\n * external reference it decides whether the order already exists, whether\n * the destination is in a conflicting state, or whether it is safe to\n * create, and it builds the create request.\n *\n * DESCRIPTION:\n * 0) Lookup failed: do not create (the hop already recorded the failure).\n * 1) Exactly one match with exactly the same fields: already_exists.\n * 2) A match with different fields, or several matches: conflict. Stop,\n *    alert, do not replay before a person checks the destination.\n * 3) No match: create.\n *\n * EXTERNAL USAGE:\n * - input.lookup_contract: shared hop contract for orders.lookup; its body\n *   lists the destination orders with this external reference.\n *\n * EXPECTED INPUT:\n * - input.lookup_contract: object { ok, body { found, orders } }.\n * - input.order: object, the enriched order.\n * - input.external_reference: string, stable per queue unit.\n * - input.create_fault: string, demo fault control.\n * - input.correlation_id: string.\n *\n * OUTPUT:\n * - \"should_create\": boolean.\n * - \"decision\": string, \"create\" | \"already_exists\" | \"conflict\" |\n *   \"lookup_failed\" | \"invalid_request\".\n * - \"existing_order_id\": string.\n * - \"create_request\": object, orders.create body (empty unless create).\n * - \"needs_alert\": boolean.\n * - \"alert_entry\": object, error contract for the Ops reporter.\n * -----------------------------------------------------------\n */\n\nconst COMPARED_FIELDS = [\"po_number\", \"supplier_name\", \"currency\", \"requested_delivery_date\", \"ship_to_code\", \"order_total\"];\nconst COMPARED_LINE_FIELDS = [\"sku\", \"quantity\", \"unit_code\", \"unit_price\"];\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\n// Exact comparison: same fields, same types, same line order. No trimming,\n// rounding or case folding: a near match is a different order.\nfunction comparableOrder(order) {\n  const source = isPlainObject(order) ? order : {};\n  const comparable = {};\n  for (const field_name of COMPARED_FIELDS) comparable[field_name] = source[field_name] === undefined ? null : source[field_name];\n  comparable.lines = (Array.isArray(source.lines) ? source.lines : []).map(function (line) {\n    const comparable_line = {};\n    for (const field_name of COMPARED_LINE_FIELDS) comparable_line[field_name] = isPlainObject(line) && line[field_name] !== undefined ? line[field_name] : null;\n    return comparable_line;\n  });\n  return JSON.stringify(comparable);\n}\n\nfunction buildAlertEntry(summary, external_reference, correlation_id) {\n  return {\n    \"source_workflow\": \"[DEMO] Orders - Create With Reconciliation\",\n    \"stage\": \"find_before_create\",\n    \"error_type\": summary === \"\" ? \"\" : \"destination_conflict\",\n    \"service\": \"Acme order API\",\n    \"operation\": \"orders.lookup\",\n    \"status_code\": 0,\n    \"provider_message\": \"\",\n    \"summary\": summary,\n    \"business_reference\": external_reference,\n    \"correlation_id\": correlation_id,\n    \"severity\": \"error\",\n    \"do_not_replay\": summary !== \"\",\n    \"details\": {},\n  };\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const external_reference = normalizeString(input.external_reference);\n  const correlation_id = normalizeString(input.correlation_id);\n  const order = isPlainObject(input.order) ? input.order : {};\n  const output = {\n    \"should_create\": false,\n    \"decision\": \"lookup_failed\",\n    \"existing_order_id\": \"\",\n    \"create_request\": {},\n    \"needs_alert\": false,\n    \"alert_entry\": buildAlertEntry(\"\", external_reference, correlation_id),\n  };\n\n  if (external_reference === \"\" || normalizeString(order.po_number) === \"\") {\n    output.decision = \"invalid_request\";\n    return output;\n  }\n\n  const contract = isPlainObject(input.lookup_contract) ? input.lookup_contract : {};\n  if (contract.ok !== true) return output;\n\n  const body = isPlainObject(contract.body) ? contract.body : {};\n  const matches = Array.isArray(body.orders) ? body.orders.filter(isPlainObject) : [];\n\n  if (matches.length === 0) {\n    output.should_create = true;\n    output.decision = \"create\";\n    output.create_request = {\n      \"action\": \"orders.create\",\n      \"external_reference\": external_reference,\n      \"order\": order,\n      \"fault\": normalizeString(input.create_fault) || \"none\",\n      \"request_key\": external_reference,\n    };\n    return output;\n  }\n\n  if (matches.length === 1 && comparableOrder(matches[0].order) === comparableOrder(order)) {\n    output.decision = \"already_exists\";\n    output.existing_order_id = normalizeString(matches[0].order_id);\n    return output;\n  }\n\n  output.decision = \"conflict\";\n  output.needs_alert = true;\n  output.alert_entry = buildAlertEntry(\n    matches.length > 1\n      ? String(matches.length) + \" destination orders share this external reference.\"\n      : \"The destination order for this external reference has different field values.\",\n    external_reference,\n    correlation_id\n  );\n  return output;\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "already_exists / conflict / lookup_failed / create; builds the create request."
+        },
+        "boolean-condition-1": {
+          "title": "Safe To Create?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_create"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "call-workflow-2": {
+          "title": "Create Order (Not Idempotent)",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "orders.create"
+                },
+                "body": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-1.result.create_request"
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": false
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.correlation_id"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls orders.create through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "boolean-condition-2": {
+          "title": "Create Outcome Uncertain?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-2.response.uncertain",
+                      "fallback": {
+                        "type": "boolean",
+                        "value": false
+                      }
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "delay-1": {
+          "title": "Wait Before Reconciliation",
+          "connector": {
+            "name": "delay",
+            "version": "1.0"
+          },
+          "operation": "delay",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "time_unit": {
+              "type": "string",
+              "value": "seconds"
+            },
+            "delay_value": {
+              "type": "integer",
+              "value": 10
+            }
+          },
+          "description": "Gives the provider time to settle before the read-only check."
+        },
+        "call-workflow-3": {
+          "title": "Reconciliation Lookup",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "operation": {
+                  "type": "string",
+                  "value": "orders.lookup"
+                },
+                "body": {
+                  "type": "object",
+                  "value": {
+                    "action": {
+                      "type": "string",
+                      "value": "orders.lookup"
+                    },
+                    "external_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    },
+                    "fault": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.controls.reconcile_lookup_fault",
+                      "fallback": {
+                        "type": "string",
+                        "value": "none"
+                      }
+                    },
+                    "request_key": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    }
+                  }
+                },
+                "idempotent": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "requires_token": {
+                  "type": "boolean",
+                  "value": true
+                },
+                "context": {
+                  "type": "object",
+                  "value": {
+                    "source_workflow": {
+                      "type": "jsonpath",
+                      "value": "$.env.workflow_title"
+                    },
+                    "business_reference": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference"
+                    },
+                    "correlation_id": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.correlation_id"
+                    },
+                    "execution_log_url": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "description": "Calls orders.lookup through the shared HTTP hop (retry, classification, single failure record): https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP/edit"
+        },
+        "script-2": {
+          "title": "Reconcile Uncertain Write",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "lookup_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-3.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "create_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-2.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "order"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.order",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "external_reference"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.external_reference",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "correlation_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.trigger.data.correlation_id",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script reconciles an uncertain order creation (timeout, 5xx or an\n * unreadable reply) with a read-only lookup and exact field comparison.\n *\n * DESCRIPTION:\n * 0) Lookup failed: still_unknown.\n * 1) Exactly one order with exactly the same fields: confirmed_created.\n * 2) No order: confirmed_absent; the create did not happen and a retry is\n *    safe.\n * 3) Several orders, or one with different fields: still_unknown.\n * 4) still_unknown alerts with do_not_replay; confirmed_absent alerts so\n *    the single failure is recorded once (the hop did not record it,\n *    because it was uncertain when it happened).\n *\n * EXTERNAL USAGE:\n * - input.lookup_contract: shared hop contract for orders.lookup.\n * - input.create_contract: shared hop contract for the uncertain create.\n *\n * EXPECTED INPUT:\n * - input.lookup_contract: object.\n * - input.create_contract: object.\n * - input.order: object, the order that was sent.\n * - input.external_reference: string.\n * - input.correlation_id: string.\n *\n * OUTPUT:\n * - \"outcome\": string, \"confirmed_created\" | \"confirmed_absent\" |\n *   \"still_unknown\".\n * - \"order_id\": string.\n * - \"safe_to_retry\": boolean.\n * - \"needs_alert\": boolean.\n * - \"alert_entry\": object.\n * -----------------------------------------------------------\n */\n\nconst COMPARED_FIELDS = [\"po_number\", \"supplier_name\", \"currency\", \"requested_delivery_date\", \"ship_to_code\", \"order_total\"];\nconst COMPARED_LINE_FIELDS = [\"sku\", \"quantity\", \"unit_code\", \"unit_price\"];\n\n// ----------------------------\n// Helpers\n// ----------------------------\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction comparableOrder(order) {\n  const source = isPlainObject(order) ? order : {};\n  const comparable = {};\n  for (const field_name of COMPARED_FIELDS) comparable[field_name] = source[field_name] === undefined ? null : source[field_name];\n  comparable.lines = (Array.isArray(source.lines) ? source.lines : []).map(function (line) {\n    const comparable_line = {};\n    for (const field_name of COMPARED_LINE_FIELDS) comparable_line[field_name] = isPlainObject(line) && line[field_name] !== undefined ? line[field_name] : null;\n    return comparable_line;\n  });\n  return JSON.stringify(comparable);\n}\n\n// ----------------------------\n// END: Helpers\n// ----------------------------\n\nexports.step = function (input) {\n  const external_reference = normalizeString(input.external_reference);\n  const create_contract = isPlainObject(input.create_contract) ? input.create_contract : {};\n  const lookup_contract = isPlainObject(input.lookup_contract) ? input.lookup_contract : {};\n  const create_status = typeof create_contract.status_code === \"number\" && create_contract.status_code > 0\n    ? create_contract.status_code\n    : 0;\n  const provider_text = normalizeString(create_contract.provider_message).replace(/[.\\s]+$/, \"\");\n  const create_failure = (normalizeString(create_contract.classification) || \"unknown failure\").replace(/_/g, \" \")\n    + (provider_text === \"\" ? \"\" : \" (\" + provider_text + \")\");\n\n  let outcome = \"still_unknown\";\n  let order_id = \"\";\n  let summary = \"\";\n\n  if (lookup_contract.ok !== true) {\n    summary = \"orders.create ended with \" + create_failure + \" and the reconciliation lookup also failed; the order may or may not exist.\";\n  } else {\n    const body = isPlainObject(lookup_contract.body) ? lookup_contract.body : {};\n    const matches = Array.isArray(body.orders) ? body.orders.filter(isPlainObject) : [];\n    if (matches.length === 0) {\n      outcome = \"confirmed_absent\";\n      summary = \"orders.create ended with \" + create_failure + \"; reconciliation confirmed no order was created, so a retry is safe.\";\n    } else if (matches.length === 1 && comparableOrder(matches[0].order) === comparableOrder(input.order)) {\n      outcome = \"confirmed_created\";\n      order_id = normalizeString(matches[0].order_id);\n    } else {\n      summary = \"orders.create ended with \" + create_failure + \" and reconciliation found \"\n        + String(matches.length) + \" order(s) that do not exactly match the request.\";\n    }\n  }\n\n  const needs_alert = outcome !== \"confirmed_created\";\n  return {\n    \"outcome\": outcome,\n    \"order_id\": order_id,\n    \"safe_to_retry\": outcome === \"confirmed_absent\",\n    \"needs_alert\": needs_alert,\n    \"alert_entry\": {\n      \"source_workflow\": \"[DEMO] Orders - Create With Reconciliation\",\n      \"stage\": \"order_reconciliation\",\n      \"error_type\": needs_alert ? normalizeString(create_contract.classification) || \"unknown_failure\" : \"\",\n      \"service\": \"Acme order API\",\n      \"operation\": \"orders.create\",\n      \"status_code\": create_status,\n      // The provider's message is quoted inside the summary, which also\n      // carries the reconciliation result; the record sentence uses it.\n      \"provider_message\": \"\",\n      \"summary\": summary,\n      \"business_reference\": external_reference,\n      \"correlation_id\": normalizeString(input.correlation_id),\n      \"severity\": \"error\",\n      \"do_not_replay\": outcome === \"still_unknown\",\n      \"details\": { \"reconciliation\": outcome },\n    },\n  };\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Exact field comparison: confirmed_created / confirmed_absent / still_unknown."
+        },
+        "boolean-condition-3": {
+          "title": "Order Finding To Record?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.needs_alert"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.needs_alert",
+                      "fallback": {
+                        "type": "boolean",
+                        "value": false
+                      }
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "Any"
+            }
+          }
+        },
+        "call-workflow-4": {
+          "title": "Record Order Finding",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER"
+            },
+            "trigger_input": {
+              "type": "object",
+              "value": {
+                "error": {
+                  "type": "jsonpath",
+                  "value": "$.steps.script-2.result.alert_entry",
+                  "fallback": {
+                    "type": "jsonpath",
+                    "value": "$.steps.script-1.result.alert_entry"
+                  }
+                },
+                "caller_execution_log_url": {
+                  "type": "jsonpath",
+                  "value": "$.env.execution_log_url"
+                }
+              }
+            }
+          },
+          "description": "Hands the error contract to the single Ops record builder: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER/edit"
+        },
+        "script-3": {
+          "title": "Build Order Outcome",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "decision"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "create_contract"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-2.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "reconciliation"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script converges every path of the order workflow into one outcome\n * for the caller.\n *\n * DESCRIPTION:\n * 0) Find-before-create decisions: already_exists, conflict, lookup_failed,\n *    invalid request.\n * 1) Create results: order_created; a definitive failure becomes\n *    order_rejected (4xx) or provider_failed; an uncertain failure takes\n *    the reconciliation outcome.\n * 2) Sets do_not_replay and safe_to_replay for the queue.\n *\n * EXTERNAL USAGE:\n * - input.create_contract: shared hop contract for orders.create.\n *\n * EXPECTED INPUT:\n * - input.decision: object, find-before-create result.\n * - input.create_contract: object or {} when create was not attempted.\n * - input.reconciliation: object or {} when not needed.\n *\n * OUTPUT:\n * - \"outcome\": object { status, order_id, do_not_replay, safe_to_replay,\n *   message }.\n * -----------------------------------------------------------\n */\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction outcome(status, order_id, message) {\n  return {\n    \"status\": status,\n    \"order_id\": order_id,\n    \"do_not_replay\": status === \"still_unknown\" || status === \"conflict\",\n    \"safe_to_replay\": [\"confirmed_absent\", \"lookup_failed\", \"provider_failed\"].includes(status),\n    \"message\": message,\n  };\n}\n\nexports.step = function (input) {\n  const decision = isPlainObject(input.decision) ? input.decision : {};\n  const create_contract = isPlainObject(input.create_contract) ? input.create_contract : {};\n  const reconciliation = isPlainObject(input.reconciliation) ? input.reconciliation : {};\n  const decision_name = normalizeString(decision.decision);\n\n  if (decision_name === \"already_exists\") {\n    return { \"outcome\": outcome(\"already_exists\", normalizeString(decision.existing_order_id), \"Order already existed; nothing was created.\") };\n  }\n  if (decision_name === \"conflict\") {\n    return { \"outcome\": outcome(\"conflict\", \"\", \"Destination holds a conflicting order for this reference; check it before any replay.\") };\n  }\n  if (decision_name === \"invalid_request\") {\n    return { \"outcome\": outcome(\"order_rejected\", \"\", \"Order request is missing its external reference or PO number.\") };\n  }\n  if (decision_name !== \"create\") {\n    return { \"outcome\": outcome(\"lookup_failed\", \"\", \"Find-before-create lookup failed; nothing was created.\") };\n  }\n\n  if (create_contract.ok === true) {\n    const body = isPlainObject(create_contract.body) ? create_contract.body : {};\n    return { \"outcome\": outcome(\"order_created\", normalizeString(body.order_id), \"Order created.\") };\n  }\n  if (create_contract.uncertain === true) {\n    const reconciled = normalizeString(reconciliation.outcome) || \"still_unknown\";\n    const messages = {\n      \"confirmed_created\": \"Create reply was lost but reconciliation confirmed the order exists.\",\n      \"confirmed_absent\": \"Create failed and reconciliation confirmed no order exists; safe to replay.\",\n      \"still_unknown\": \"Create outcome is unknown; do not replay before checking the destination.\",\n    };\n    return { \"outcome\": outcome(reconciled, normalizeString(reconciliation.order_id), messages[reconciled] || messages.still_unknown) };\n  }\n  const classification = normalizeString(create_contract.classification);\n  if (classification === \"rejected\") {\n    return { \"outcome\": outcome(\"order_rejected\", \"\", \"Order API rejected the order (\" + classification + \").\") };\n  }\n  return { \"outcome\": outcome(\"provider_failed\", \"\", \"Order API failed before acting (\" + (classification || \"unknown\") + \").\") };\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "One outcome for the worker, with do_not_replay and safe_to_replay."
+        },
+        "callable-workflow-response-1": {
+          "title": "Return Order Outcome",
+          "connector": {
+            "name": "callable-workflow-response",
+            "version": "1.0"
+          },
+          "operation": "response",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "response": {
+              "type": "jsonpath",
+              "value": "$.steps.script-3.result.outcome"
+            }
+          }
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": [
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__SHARED_HTTP",
+          "name": "[DEMO] Shared - HTTP Request With Retry"
+        },
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__OPS_ERROR_HANDLER",
+          "name": "[DEMO] Ops - Error Handler And Alert"
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

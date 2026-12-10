@@ -1,0 +1,81 @@
+{
+  "sender_domain": "northwind.example",
+  "received_at": "2026-12-01T10:00:00Z",
+  "document": "Supplier: Northwind Fasteners\nCurrency: USD\nDeliver by: 15 Jan 2027\nShip to: Springfield Dock 1\nItems:\n- SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12\n- SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05",
+  "name": "12-missing-po-number",
+  "description": "PO number not in the document: required field error; nothing invented.",
+  "model_output": {
+    "po_number": {
+      "value": null,
+      "source": null
+    },
+    "supplier_name": {
+      "value": "Northwind Fasteners",
+      "source": "Supplier: Northwind Fasteners"
+    },
+    "currency": {
+      "value": "USD",
+      "source": "Currency: USD"
+    },
+    "requested_delivery_date": {
+      "value": "15 Jan 2027",
+      "source": "Deliver by: 15 Jan 2027"
+    },
+    "ship_to": {
+      "value": "Springfield Dock 1",
+      "source": "Ship to: Springfield Dock 1"
+    },
+    "lines": [
+      {
+        "sku": {
+          "value": "NW-BOLT-M8",
+          "source": "SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12"
+        },
+        "description": {
+          "value": "M8 hex bolt, zinc",
+          "source": "SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12"
+        },
+        "quantity": {
+          "value": "500",
+          "source": "SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12"
+        },
+        "unit_of_measure": {
+          "value": "pcs.",
+          "source": "SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12"
+        },
+        "unit_price": {
+          "value": "$0.12",
+          "source": "SKU NW-BOLT-M8 | M8 hex bolt, zinc | qty 500 | unit pcs. | price $0.12"
+        }
+      },
+      {
+        "sku": {
+          "value": "NW-NUT-M8",
+          "source": "SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05"
+        },
+        "description": {
+          "value": "M8 hex nut, zinc",
+          "source": "SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05"
+        },
+        "quantity": {
+          "value": "500",
+          "source": "SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05"
+        },
+        "unit_of_measure": {
+          "value": "pcs.",
+          "source": "SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05"
+        },
+        "unit_price": {
+          "value": "$0.05",
+          "source": "SKU NW-NUT-M8 | M8 hex nut, zinc | qty 500 | unit pcs. | price $0.05"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "valid": false,
+    "errors_include": [
+      "po_number is required but was not found in the document."
+    ]
+  }
+}

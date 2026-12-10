@@ -1,0 +1,834 @@
+{
+  "tray_export_version": 4,
+  "export_type": "workflow",
+  "workflows": [
+    {
+      "id": "4df02e53-71ef-5434-9f0e-e93dce92f3ae",
+      "created": "2026-12-09T00:00:00.000000Z",
+      "workspace_id": "PLACEHOLDER_WORKSPACE_ID",
+      "project_id": "PLACEHOLDER_PROJECT_ID",
+      "group": "47fa48fa-8b49-5cae-89bf-1948312198f5",
+      "creator": "PLACEHOLDER_CREATOR_ID",
+      "version": {
+        "id": "96d9122a-84c9-53aa-b3dd-1c9235be0370",
+        "created": "2026-12-09T00:00:00.000000Z"
+      },
+      "title": "[DEMO] Queue - Supervisor",
+      "description": "Manual run. Takes the queue lease and an immutable snapshot of the index, then one unit at a time: claim, call the extraction worker, re-read, finalize idempotently, and stop the batch after an unsafe outcome.",
+      "enabled": false,
+      "tags": [
+        "acme-supply-demo"
+      ],
+      "settings": {
+        "config": {
+          "acme_environment": "demo",
+          "mock_provider_webhook_url": "",
+          "mock_provider_csrf_token": "",
+          "intake_csrf_token": "",
+          "intake_shared_secret": "",
+          "replay_csrf_token": "",
+          "mock_client_id": "acme-supply-demo",
+          "token_refresh_margin_seconds": "300",
+          "http_max_attempts": "3",
+          "http_retry_delay_seconds": "2",
+          "mock_delay_seconds": "30",
+          "llm_model": "acme-extract-v2",
+          "llm_fallback_model": "acme-extract-v2",
+          "queue_lease_minutes": "30",
+          "queue_claim_stale_minutes": "60"
+        },
+        "input_schema": {},
+        "output_schema": {}
+      },
+      "steps_structure": [
+        {
+          "name": "trigger",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "storage-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "storage-2",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "script-1",
+          "type": "normal",
+          "content": {}
+        },
+        {
+          "name": "boolean-condition-1",
+          "type": "branch",
+          "content": {
+            "true": [
+              {
+                "name": "storage-3",
+                "type": "normal",
+                "content": {}
+              },
+              {
+                "name": "loop-1",
+                "type": "loop",
+                "content": {
+                  "_loop": [
+                    {
+                      "name": "storage-4",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "script-2",
+                      "type": "normal",
+                      "content": {}
+                    },
+                    {
+                      "name": "boolean-condition-2",
+                      "type": "branch",
+                      "content": {
+                        "true": [
+                          {
+                            "name": "storage-5",
+                            "type": "normal",
+                            "content": {}
+                          },
+                          {
+                            "name": "call-workflow-1",
+                            "type": "normal",
+                            "content": {}
+                          },
+                          {
+                            "name": "storage-6",
+                            "type": "normal",
+                            "content": {}
+                          },
+                          {
+                            "name": "script-3",
+                            "type": "normal",
+                            "content": {}
+                          },
+                          {
+                            "name": "boolean-condition-3",
+                            "type": "branch",
+                            "content": {
+                              "true": [
+                                {
+                                  "name": "storage-7",
+                                  "type": "normal",
+                                  "content": {}
+                                }
+                              ],
+                              "false": []
+                            }
+                          },
+                          {
+                            "name": "boolean-condition-4",
+                            "type": "branch",
+                            "content": {
+                              "true": [
+                                {
+                                  "name": "break-loop-1",
+                                  "type": "break",
+                                  "content": {},
+                                  "target": "loop-1"
+                                }
+                              ],
+                              "false": []
+                            }
+                          }
+                        ],
+                        "false": []
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "storage-8",
+                "type": "normal",
+                "content": {}
+              }
+            ],
+            "false": []
+          }
+        }
+      ],
+      "steps": {
+        "trigger": {
+          "title": "Run Queue Supervisor",
+          "connector": {
+            "name": "noop",
+            "version": "1.1"
+          },
+          "operation": "trigger",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "storage-1": {
+          "title": "Read Queue Index",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_index"
+            },
+            "default_value": {
+              "type": "array",
+              "value": []
+            }
+          },
+          "description": "Unit IDs appended by Intake: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__INTAKE/edit"
+        },
+        "storage-2": {
+          "title": "Read Supervisor Lease",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_supervisor_lease"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {}
+            }
+          },
+          "description": "Lease written by this workflow: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__QUEUE_SUPERVISOR/edit"
+        },
+        "script-1": {
+          "title": "Take Lease And Snapshot",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "index"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-1.value",
+                      "fallback": {
+                        "type": "array",
+                        "value": []
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "lease"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-2.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "lease_minutes"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.config.queue_lease_minutes",
+                      "fallback": {
+                        "type": "string",
+                        "value": ""
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "run_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script acquires the supervisor lease and freezes the list of units\n * this run will look at (an immutable snapshot of the queue index).\n *\n * DESCRIPTION:\n * 0) Validates the lease duration from Config Data.\n * 1) Refuses to run while another run holds an unexpired lease, so only\n *    one supervisor works the queue at a time.\n * 2) Deduplicates the index, keeping first-staged order.\n * 3) Returns the snapshot; units staged after this point wait for the next\n *    run. The loop iterates this array and never re-reads the index.\n *\n * EXTERNAL USAGE:\n * - input.index: Project storage list appended by the Intake workflow.\n * - input.lease: Project storage value written by this workflow.\n *\n * EXPECTED INPUT:\n * - input.index: array of unit IDs.\n * - input.lease: object { holder, acquired_at, expires_at_epoch_ms } or {}.\n * - input.lease_minutes: string or number, Config Data queue_lease_minutes.\n * - input.run_id: string, this execution's log URL.\n *\n * OUTPUT:\n * - \"should_run\": boolean.\n * - \"snapshot\": array of { unit_id } (never null).\n * - \"lease\": object, the lease to store when should_run.\n * - \"released_lease\": object, empty lease written at the end of the run.\n * - \"message\": string.\n * -----------------------------------------------------------\n */\n\nconst UNIT_ID_PATTERN = /^email-[A-Za-z0-9._:-]{1,128}$/;\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nfunction parseInteger(value) {\n  if (typeof value === \"number\" && Number.isInteger(value)) return value;\n  if (typeof value === \"string\" && /^\\d+$/.test(value.trim())) return Number(value.trim());\n  return null;\n}\n\nexports.step = function (input) {\n  const now_ms = Date.now();\n  const output = {\n    \"should_run\": false,\n    \"snapshot\": [],\n    \"lease\": {},\n    \"released_lease\": { \"holder\": \"\", \"acquired_at\": \"\", \"expires_at_epoch_ms\": 0 },\n    \"message\": \"\",\n  };\n\n  const lease_minutes = parseInteger(input.lease_minutes);\n  if (lease_minutes === null || lease_minutes < 1 || lease_minutes > 240) {\n    output.message = \"Config queue_lease_minutes must be an integer between 1 and 240.\";\n    return output;\n  }\n\n  const run_id = normalizeString(input.run_id);\n  if (run_id === \"\") {\n    output.message = \"Run identity is missing; refusing to take a lease.\";\n    return output;\n  }\n\n  const lease = isPlainObject(input.lease) ? input.lease : {};\n  const lease_holder = normalizeString(lease.holder);\n  const lease_expires = typeof lease.expires_at_epoch_ms === \"number\" ? lease.expires_at_epoch_ms : 0;\n  if (lease_holder !== \"\" && lease_holder !== run_id && lease_expires > now_ms) {\n    output.message = \"Another supervisor run holds the lease until \" + new Date(lease_expires).toISOString() + \".\";\n    return output;\n  }\n\n  const seen = new Set();\n  const index = Array.isArray(input.index) ? input.index : [];\n  for (const raw_unit_id of index) {\n    const unit_id = normalizeString(raw_unit_id);\n    if (!UNIT_ID_PATTERN.test(unit_id) || seen.has(unit_id)) continue;\n    seen.add(unit_id);\n    output.snapshot.push({ \"unit_id\": unit_id });\n  }\n\n  output.should_run = true;\n  output.lease = {\n    \"holder\": run_id,\n    \"acquired_at\": new Date(now_ms).toISOString(),\n    \"expires_at_epoch_ms\": now_ms + lease_minutes * 60000,\n  };\n  output.message = \"Snapshot of \" + String(output.snapshot.length) + \" unit(s) taken.\";\n  return output;\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "One supervisor at a time; freezes the unit list for this run."
+        },
+        "boolean-condition-1": {
+          "title": "Lease Acquired?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-1.result.should_run"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-3": {
+          "title": "Write Supervisor Lease",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_supervisor_lease"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.lease"
+            }
+          },
+          "description": "Stores this run's lease."
+        },
+        "loop-1": {
+          "title": "For Each Unit In Snapshot",
+          "connector": {
+            "name": "loop",
+            "version": "1.3"
+          },
+          "operation": "loop_array",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "array": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.snapshot"
+            }
+          }
+        },
+        "storage-4": {
+          "title": "Read Unit Before Claim",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.loop-1.value.unit_id}"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {}
+            }
+          },
+          "description": "Writers: this workflow, Queue - Replay Unit and Intake https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__INTAKE/edit"
+        },
+        "script-2": {
+          "title": "Claim Unit",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "unit"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-4.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "expected_unit_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.loop-1.value.unit_id"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "run_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script claims one queue unit for this supervisor run. Only a\n * \"staged\" unit can be claimed; the claim is the unit's status/claim\n * column (status, claim_id, claimed_at).\n *\n * DESCRIPTION:\n * 0) Skips missing units and any status other than \"staged\".\n * 1) Sets status \"in_progress\", claim_id = this run, claimed_at = now,\n *    and increments attempts.\n *\n * EXTERNAL USAGE:\n * - input.unit: Project storage value written by Intake, this workflow\n *   and Queue - Replay Unit.\n *\n * EXPECTED INPUT:\n * - input.unit: object or {}.\n * - input.expected_unit_id: string, ID from the snapshot.\n * - input.run_id: string.\n *\n * OUTPUT:\n * - \"should_process\": boolean.\n * - \"skip_reason\": string.\n * - \"claimed_unit\": object, unit to store (empty when skipped).\n * - \"worker_input\": object, payload for the worker (empty when skipped).\n * -----------------------------------------------------------\n */\n\nconst MAX_HISTORY = 20;\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nexports.step = function (input) {\n  const unit = isPlainObject(input.unit) ? input.unit : {};\n  const expected_unit_id = normalizeString(input.expected_unit_id);\n  const run_id = normalizeString(input.run_id);\n  const output = { \"should_process\": false, \"skip_reason\": \"\", \"claimed_unit\": {}, \"worker_input\": {} };\n\n  if (normalizeString(unit.unit_id) !== expected_unit_id || expected_unit_id === \"\") {\n    output.skip_reason = \"unit_not_found\";\n    return output;\n  }\n  if (normalizeString(unit.status) !== \"staged\") {\n    output.skip_reason = \"status_\" + (normalizeString(unit.status) || \"unknown\");\n    return output;\n  }\n  if (run_id === \"\") {\n    output.skip_reason = \"missing_run_id\";\n    return output;\n  }\n\n  const now_iso = new Date().toISOString();\n  const history = (Array.isArray(unit.history) ? unit.history : []).concat([{ \"at\": now_iso, \"event\": \"claimed\", \"claim_id\": run_id }]);\n  output.should_process = true;\n  output.claimed_unit = Object.assign({}, unit, {\n    \"status\": \"in_progress\",\n    \"claim_id\": run_id,\n    \"claimed_at\": now_iso,\n    \"attempts\": (Number.isInteger(unit.attempts) ? unit.attempts : 0) + 1,\n    \"updated_at\": now_iso,\n    \"history\": history.slice(Math.max(0, history.length - MAX_HISTORY)),\n  });\n  output.worker_input = {\n    \"unit_id\": expected_unit_id,\n    \"claim_id\": run_id,\n    \"correlation_id\": normalizeString(unit.correlation_id) || expected_unit_id,\n    \"email\": isPlainObject(unit.payload) && isPlainObject(unit.payload.email) ? unit.payload.email : {},\n  };\n  return output;\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Only a staged unit is claimed: status in_progress, claim_id, claimed_at."
+        },
+        "boolean-condition-2": {
+          "title": "Unit Claimed?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-2.result.should_process"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-5": {
+          "title": "Write Claim",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.loop-1.value.unit_id}"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-2.result.claimed_unit"
+            }
+          },
+          "description": "Stores the claimed unit before the worker runs."
+        },
+        "call-workflow-1": {
+          "title": "Run Extraction Worker",
+          "connector": {
+            "name": "call-workflow",
+            "version": "2.0"
+          },
+          "operation": "fire_and_wait_for_response",
+          "output_schema": {},
+          "error_handling": {
+            "strategy": "automatic"
+          },
+          "properties": {
+            "workflow_id": {
+              "type": "string",
+              "value": "PLACEHOLDER_WORKFLOW_ID__EXTRACTION"
+            },
+            "trigger_input": {
+              "type": "jsonpath",
+              "value": "$.steps.script-2.result.worker_input"
+            }
+          },
+          "description": "Processes one unit; a crash continues to finalize, which treats a missing result as unknown: https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__EXTRACTION/edit"
+        },
+        "storage-6": {
+          "title": "Re-Read Unit After Worker",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "get",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.loop-1.value.unit_id}"
+            },
+            "default_value": {
+              "type": "object",
+              "value": {}
+            }
+          },
+          "description": "Fresh read before finalize. Writers: this workflow, Queue - Replay Unit and Intake https://app.tray.io/workspaces/PLACEHOLDER_WORKSPACE_ID/projects/PLACEHOLDER_PROJECT_ID/workflows/PLACEHOLDER_WORKFLOW_ID__INTAKE/edit"
+        },
+        "script-3": {
+          "title": "Finalize Unit",
+          "connector": {
+            "name": "script",
+            "version": "3.4"
+          },
+          "operation": "execute",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "variables": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "fresh_unit"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.storage-6.value",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "worker_response"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.call-workflow-1.response",
+                      "fallback": {
+                        "type": "object",
+                        "value": {}
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "expected_unit_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.steps.loop-1.value.unit_id"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "value": {
+                    "name": {
+                      "type": "string",
+                      "value": "run_id"
+                    },
+                    "value": {
+                      "type": "jsonpath",
+                      "value": "$.env.execution_log_url"
+                    }
+                  }
+                }
+              ]
+            },
+            "script": {
+              "type": "string",
+              "value": "/**\n * -----------------------------------------------------------\n * SCRIPT RECAP:\n * This script finalizes one claimed unit from the worker's result. It is\n * idempotent: it writes only while this run still owns the claim, and\n * running it again on an already finalized unit changes nothing.\n *\n * DESCRIPTION:\n * 0) Trusts the worker response only when it echoes this unit_id and\n *    claim_id (a missing or stale response is treated as unknown).\n * 1) Maps the worker status to the unit status:\n *      done             order_created, already_exists, confirmed_created\n *      failed_retryable confirmed_absent, lookup_failed, provider_failed,\n *                       and systemic failures (auth, environment, model)\n *      failed_permanent invalid_data, order_rejected\n *      needs_review     still_unknown, conflict, unknown worker outcome\n * 2) Stop-the-batch rule: needs_review and systemic failures stop the run;\n *    the remaining snapshot units stay \"staged\" for the next run.\n *\n * EXTERNAL USAGE:\n * - input.worker_response: result of the extraction worker.\n * - input.fresh_unit: Project storage value re-read after the worker ran.\n *\n * EXPECTED INPUT:\n * - input.fresh_unit: object.\n * - input.worker_response: object or {}.\n * - input.expected_unit_id: string.\n * - input.run_id: string.\n *\n * OUTPUT:\n * - \"should_write\": boolean.\n * - \"finalized_unit\": object.\n * - \"unit_status\": string.\n * - \"stop_batch\": boolean.\n * - \"message\": string.\n * -----------------------------------------------------------\n */\n\nconst MAX_HISTORY = 20;\nconst STATUS_MAP = {\n  \"order_created\": \"done\",\n  \"already_exists\": \"done\",\n  \"confirmed_created\": \"done\",\n  \"confirmed_absent\": \"failed_retryable\",\n  \"lookup_failed\": \"failed_retryable\",\n  \"provider_failed\": \"failed_retryable\",\n  \"model_retired\": \"failed_retryable\",\n  \"auth_unavailable\": \"failed_retryable\",\n  \"environment_mismatch\": \"failed_retryable\",\n  \"technical_failure\": \"failed_retryable\",\n  \"invalid_data\": \"failed_permanent\",\n  \"order_rejected\": \"failed_permanent\",\n  \"still_unknown\": \"needs_review\",\n  \"conflict\": \"needs_review\",\n};\nconst SYSTEMIC_STATUSES = [\"model_retired\", \"auth_unavailable\", \"environment_mismatch\", \"technical_failure\", \"provider_failed\", \"lookup_failed\"];\n\nfunction isPlainObject(value) {\n  return value !== null && typeof value === \"object\" && !Array.isArray(value);\n}\n\nfunction normalizeString(value) {\n  if (typeof value !== \"string\") return \"\";\n  return value.trim();\n}\n\nexports.step = function (input) {\n  const fresh_unit = isPlainObject(input.fresh_unit) ? input.fresh_unit : {};\n  const worker_response = isPlainObject(input.worker_response) ? input.worker_response : {};\n  const expected_unit_id = normalizeString(input.expected_unit_id);\n  const run_id = normalizeString(input.run_id);\n  const output = { \"should_write\": false, \"finalized_unit\": fresh_unit, \"unit_status\": normalizeString(fresh_unit.status), \"stop_batch\": false, \"message\": \"\" };\n\n  // ----------------------------\n  // Claim Ownership (idempotency)\n  // ----------------------------\n  if (normalizeString(fresh_unit.unit_id) !== expected_unit_id || normalizeString(fresh_unit.claim_id) !== run_id) {\n    output.message = \"Claim no longer owned by this run; nothing written.\";\n    return output;\n  }\n  if (normalizeString(fresh_unit.status) !== \"in_progress\") {\n    output.message = \"Unit already finalized as \" + normalizeString(fresh_unit.status) + \"; nothing written.\";\n    return output;\n  }\n\n  // ----------------------------\n  // Worker Outcome\n  // ----------------------------\n  const echoes_claim = normalizeString(worker_response.unit_id) === expected_unit_id\n    && normalizeString(worker_response.claim_id) === run_id;\n  const worker_status = echoes_claim ? normalizeString(worker_response.status) : \"\";\n  const unit_status = STATUS_MAP[worker_status] || \"needs_review\";\n\n  output.stop_batch = unit_status === \"needs_review\" || SYSTEMIC_STATUSES.includes(worker_status);\n  output.unit_status = unit_status;\n  output.should_write = true;\n\n  const now_iso = new Date().toISOString();\n  const history = (Array.isArray(fresh_unit.history) ? fresh_unit.history : []).concat([{\n    \"at\": now_iso, \"event\": \"finalized\", \"claim_id\": run_id, \"worker_status\": worker_status || \"unknown\",\n  }]);\n  output.finalized_unit = Object.assign({}, fresh_unit, {\n    \"status\": unit_status,\n    \"updated_at\": now_iso,\n    \"result\": {\n      \"worker_status\": worker_status || \"unknown\",\n      \"order_id\": echoes_claim ? normalizeString(worker_response.order_id) : \"\",\n      \"do_not_replay\": unit_status === \"needs_review\" || worker_response.do_not_replay === true,\n      \"message\": echoes_claim ? normalizeString(worker_response.message) : \"Worker returned no result for this claim; the outcome is unknown.\",\n      \"finalized_by\": run_id,\n    },\n    \"history\": history.slice(Math.max(0, history.length - MAX_HISTORY)),\n  });\n  output.message = \"Unit \" + expected_unit_id + \" finalized as \" + unit_status + (output.stop_batch ? \"; stopping the batch.\" : \".\");\n  return output;\n};\n"
+            },
+            "file_output": {
+              "type": "boolean",
+              "value": false
+            }
+          },
+          "description": "Idempotent: writes only while this run owns the claim; maps worker status; stop-the-batch rule."
+        },
+        "boolean-condition-3": {
+          "title": "Finalize Changes Unit?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result.should_write"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "storage-7": {
+          "title": "Write Finalized Unit",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_unit_{$.steps.loop-1.value.unit_id}"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-3.result.finalized_unit"
+            }
+          },
+          "description": "Stores the finalized unit."
+        },
+        "boolean-condition-4": {
+          "title": "Stop The Batch?",
+          "connector": {
+            "name": "boolean-condition",
+            "version": "2.3"
+          },
+          "operation": "boolean_condition",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "value": [
+                {
+                  "type": "object",
+                  "value": {
+                    "value1": {
+                      "type": "jsonpath",
+                      "value": "$.steps.script-3.result.stop_batch"
+                    },
+                    "comparison_type": {
+                      "type": "string",
+                      "value": "==="
+                    },
+                    "value2": {
+                      "type": "boolean",
+                      "value": true
+                    }
+                  }
+                }
+              ]
+            },
+            "strictness": {
+              "type": "string",
+              "value": "All"
+            }
+          }
+        },
+        "break-loop-1": {
+          "title": "Stop Batch",
+          "connector": {
+            "name": "break-loop",
+            "version": "1.1"
+          },
+          "operation": "break",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {}
+        },
+        "storage-8": {
+          "title": "Release Supervisor Lease",
+          "connector": {
+            "name": "storage",
+            "version": "1.6"
+          },
+          "operation": "set",
+          "output_schema": {},
+          "error_handling": {},
+          "properties": {
+            "scope": {
+              "type": "string",
+              "value": "Project"
+            },
+            "key": {
+              "type": "string",
+              "value": "acme_queue_supervisor_lease"
+            },
+            "value": {
+              "type": "jsonpath",
+              "value": "$.steps.script-1.result.released_lease"
+            }
+          },
+          "description": "Clears the lease at the end of the run."
+        }
+      },
+      "legacy_error_handling": false,
+      "dependencies": [
+        {
+          "id": "PLACEHOLDER_WORKFLOW_ID__EXTRACTION",
+          "name": "[DEMO] Extraction - LLM With Validation And Replay"
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "data_tables": [],
+  "vector_tables": [],
+  "agents": [],
+  "apim_operations": []
+}

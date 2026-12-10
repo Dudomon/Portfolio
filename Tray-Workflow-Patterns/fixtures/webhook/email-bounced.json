@@ -1,0 +1,18 @@
+{
+  "description": "Bounce notification: recorded as a warning by the Ops reporter, nothing staged.",
+  "auth_case": "valid_secret",
+  "headers": {},
+  "body": {
+    "event_id": "evt-2001",
+    "event_type": "email.bounced",
+    "occurred_at": "2026-12-01T11:00:00Z",
+    "data": {
+      "message_id": "msg-0999",
+      "reason": "Mailbox full"
+    }
+  },
+  "expected": {
+    "http_status": 202,
+    "code": "accepted"
+  }
+}

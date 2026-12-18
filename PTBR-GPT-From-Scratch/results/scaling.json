@@ -1,0 +1,45 @@
+{
+  "fit": {
+    "a": 88.02872629702368,
+    "alpha": 0.23856585194918414,
+    "c": 1.6454625166173567,
+    "residual": 0.0003979770016486889
+  },
+  "runs": [
+    {
+      "preset": "1m",
+      "non_embedding_params": 853120,
+      "total_params": 5047424,
+      "tokens": 17072128,
+      "final_val_loss": 5.026811904907227
+    },
+    {
+      "preset": "3m",
+      "non_embedding_params": 3213568,
+      "total_params": 11602176,
+      "tokens": 64290816,
+      "final_val_loss": 4.143368711471558
+    },
+    {
+      "preset": "6m",
+      "non_embedding_params": 5975712,
+      "total_params": 15412896,
+      "tokens": 119537664,
+      "final_val_loss": 3.7584365081787108
+    },
+    {
+      "preset": "10m",
+      "non_embedding_params": 10621824,
+      "total_params": 23204736,
+      "tokens": 212467712,
+      "final_val_loss": 3.479452223777771
+    },
+    {
+      "preset": "25m",
+      "non_embedding_params": 25698816,
+      "total_params": 42476032,
+      "tokens": 513998848,
+      "final_val_loss": 3.1600863695144654
+    }
+  ]
+}

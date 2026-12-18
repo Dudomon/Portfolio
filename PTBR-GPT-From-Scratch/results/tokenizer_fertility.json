@@ -1,0 +1,26 @@
+{
+  "documents": 2000,
+  "results": {
+    "ours (pt-wiki BPE)": {
+      "vocab_size": 32768,
+      "tokens_per_word": 1.455,
+      "chars_per_token": 4.242,
+      "words_split_3plus_pct": 9.27,
+      "total_tokens": 1524214
+    },
+    "gpt2": {
+      "vocab_size": 50257,
+      "tokens_per_word": 2.262,
+      "chars_per_token": 2.729,
+      "words_split_3plus_pct": 33.53,
+      "total_tokens": 2369422
+    },
+    "qwen2.5": {
+      "vocab_size": 151665,
+      "tokens_per_word": 1.867,
+      "chars_per_token": 3.308,
+      "words_split_3plus_pct": 22.62,
+      "total_tokens": 1955026
+    }
+  }
+}

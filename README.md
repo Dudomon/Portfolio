@@ -44,6 +44,8 @@ This repository is my software development portfolio. It contains a curated set 
    * Nine importable Tray.ai workflows run end to end in a live workspace: LLM extraction with deterministic validation, source grounding and bounded self-repair, uncertain-write reconciliation, durable queue with idempotent finalize, shared HTTP hop with bounded retry, and offline evaluation
 8. Gold Trading RL Research `Gold-Trading-RL-Research`
    * Recurrent multi-head PPO for intraday gold with a rule-based teacher, a custom simulation environment and a sealed out-of-sample protocol; reports the held-out results honestly, including what did not work
+9. PT-BR GPT From Scratch `PTBR-GPT-From-Scratch`
+   * GPT-style Transformer trained from scratch in PyTorch on Portuguese Wikipedia: custom BPE tokenizer (36% fewer tokens than GPT-2), RoPE/RMSNorm/SwiGLU model, DDP and FSDP2 training with exact resume, a 5-size scaling-law study, and LoRA fine-tuning of Qwen2.5-0.5B with Hugging Face for JSON extraction (88% exact records vs 20% few-shot)
 
 ### Enterprise tax and SAP focused projects
 
@@ -122,6 +124,8 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
    * Nove workflows importáveis do Tray.ai executados de ponta a ponta num workspace real: extração com LLM e validação determinística, rastreabilidade à fonte e auto-reparo limitado, reconciliação de escrita incerta, fila durável com finalização idempotente, hop HTTP compartilhado com retry limitado e avaliação offline
 8. Pesquisa de RL para Trading de Ouro `Gold-Trading-RL-Research`
    * PPO recorrente multi-head para ouro intraday, com professor baseado em regras, ambiente de simulação próprio e protocolo selado fora da amostra; resultados do holdout reportados com honestidade, incluindo o que não funcionou
+9. GPT em Português do Zero `PTBR-GPT-From-Scratch`
+   * Transformer estilo GPT treinado do zero em PyTorch na Wikipédia em português: tokenizador BPE próprio (36% menos tokens que o GPT-2), modelo com RoPE/RMSNorm/SwiGLU, treino com DDP e FSDP2 e retomada exata, estudo de lei de escala com 5 tamanhos e fine-tuning com LoRA do Qwen2.5-0.5B no Hugging Face para extração de JSON (88% de registros exatos contra 20% com few-shot)
 
 ### Projetos empresariais de impostos e integração com SAP
 

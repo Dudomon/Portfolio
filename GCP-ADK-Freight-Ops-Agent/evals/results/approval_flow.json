@@ -1,0 +1,19 @@
+{
+  "reference": "LD718738",
+  "priced": {
+    "reference": "LD718738",
+    "suggested_rate_usd": 2740.0,
+    "floor_usd": 2178.0,
+    "ceiling_usd": 3113.0,
+    "needs_human_approval": false,
+    "reasons": []
+  },
+  "asked_rate": 4670.0,
+  "paused_for_approval": true,
+  "sent_before_approval": false,
+  "after_approval": {
+    "status": "sent",
+    "quote_id": "9b52cb7926496af6903b",
+    "approved_by": "human"
+  }
+}

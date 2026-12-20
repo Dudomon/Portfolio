@@ -46,6 +46,10 @@ This repository is my software development portfolio. It contains a curated set 
    * Recurrent multi-head PPO for intraday gold with a rule-based teacher, a custom simulation environment and a sealed out-of-sample protocol; reports the held-out results honestly, including what did not work
 9. PT-BR GPT From Scratch `PTBR-GPT-From-Scratch`
    * GPT-style Transformer trained from scratch in PyTorch on Portuguese Wikipedia: custom BPE tokenizer (36% fewer tokens than GPT-2), RoPE/RMSNorm/SwiGLU model, DDP and FSDP2 training with exact resume, a 5-size scaling-law study, and LoRA fine-tuning of Qwen2.5-0.5B with Hugging Face for JSON extraction (88% exact records vs 20% few-shot)
+10. Freight Ops Agent on Google Cloud `GCP-ADK-Freight-Ops-Agent`
+   * Multi-agent assistant built with Google ADK and Gemini 3.5 Flash on Cloud Run: structured extraction, deterministic pricing from BigQuery lane history, human approval via ADK tool confirmation, idempotent quotes, Model Armor guardrails, A2A endpoint, OpenTelemetry traces in Cloud Trace, BigQuery agent analytics, and Terraform; a 30-case live evaluation on the deployed service (100% extraction and grounding, 0/5 injections produced a quote)
+11. Event-Driven Document Extraction on Google Cloud `GCP-Gemini-Document-Pipeline`
+   * Cloud Storage → Pub/Sub push (OIDC) → Cloud Run → Gemini PDF extraction with response schemas → validated rows in BigQuery: exactly-once writes keyed by object generation, retries with a dead-letter queue, replay and backfill tools, a quality view and cost per document; 90 synthetic PDFs across 3 layouts extracted with 100% field accuracy, plus a documented real incident and its recovery
 
 ### Enterprise tax and SAP focused projects
 
@@ -126,6 +130,10 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
    * PPO recorrente multi-head para ouro intraday, com professor baseado em regras, ambiente de simulação próprio e protocolo selado fora da amostra; resultados do holdout reportados com honestidade, incluindo o que não funcionou
 9. GPT em Português do Zero `PTBR-GPT-From-Scratch`
    * Transformer estilo GPT treinado do zero em PyTorch na Wikipédia em português: tokenizador BPE próprio (36% menos tokens que o GPT-2), modelo com RoPE/RMSNorm/SwiGLU, treino com DDP e FSDP2 e retomada exata, estudo de lei de escala com 5 tamanhos e fine-tuning com LoRA do Qwen2.5-0.5B no Hugging Face para extração de JSON (88% de registros exatos contra 20% com few-shot)
+10. Agente de Operações de Frete no Google Cloud `GCP-ADK-Freight-Ops-Agent`
+   * Assistente multiagente com Google ADK e Gemini 3.5 Flash no Cloud Run: extração estruturada, precificação determinística a partir do histórico de rotas no BigQuery, aprovação humana via confirmação de ferramenta do ADK, cotações idempotentes, guardrails com Model Armor, endpoint A2A, traces OpenTelemetry no Cloud Trace, analytics do agente no BigQuery e Terraform; avaliação ao vivo com 30 casos no serviço implantado (100% de extração e fundamentação, 0 de 5 injeções geraram cotação)
+11. Extração de Documentos Orientada a Eventos no Google Cloud `GCP-Gemini-Document-Pipeline`
+   * Cloud Storage → Pub/Sub push (OIDC) → Cloud Run → extração de PDF com Gemini e response schema → linhas validadas no BigQuery: gravação exatamente uma vez pela geração do objeto, retries com dead-letter queue, ferramentas de replay e backfill, view de qualidade e custo por documento; 90 PDFs sintéticos em 3 layouts extraídos com 100% de acerto por campo, além de um incidente real documentado com a recuperação
 
 ### Projetos empresariais de impostos e integração com SAP
 

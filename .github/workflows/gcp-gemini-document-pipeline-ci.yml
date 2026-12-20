@@ -1,0 +1,57 @@
+name: gcp-gemini-document-pipeline
+
+on:
+  push:
+    paths:
+      - 'GCP-Gemini-Document-Pipeline/**'
+      - '.github/workflows/gcp-gemini-document-pipeline-ci.yml'
+  pull_request:
+    paths:
+      - 'GCP-Gemini-Document-Pipeline/**'
+      - '.github/workflows/gcp-gemini-document-pipeline-ci.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: GCP-Gemini-Document-Pipeline
+
+jobs:
+  test:
+    name: Tests (fake extractor, no cloud)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Tests
+        run: python -B -m pytest -q
+
+  terraform:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Format
+        run: terraform -chdir=infra fmt -check -recursive
+
+      - name: Validate
+        run: |
+          terraform -chdir=infra init -backend=false -input=false
+          terraform -chdir=infra validate

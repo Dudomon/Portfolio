@@ -1,0 +1,26 @@
+{
+  "name": "freight_ops",
+  "description": "Prices and quotes US freight load tenders from lane history in BigQuery, with a deterministic pricing policy and human approval for out-of-policy quotes.",
+  "url": "http://localhost:8080/a2a/freight_ops",
+  "version": "1.0.0",
+  "protocolVersion": "0.3.0",
+  "capabilities": {"streaming": false},
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "price_load_tender",
+      "name": "Price a load tender",
+      "description": "Extracts a load tender from an email, validates it and returns lane history, a suggested rate, the allowed band and whether a human must approve.",
+      "tags": ["freight", "pricing", "extraction"],
+      "examples": ["Date: Mon, 01 Jun 2026\nSubject: Load LD123\nDallas, TX to Atlanta, GA, 42k lbs, dry van, pickup 6/3"]
+    },
+    {
+      "id": "lane_analytics",
+      "name": "Lane analytics",
+      "description": "Answers read-only analytical questions about historical lanes and quotes.",
+      "tags": ["analytics", "bigquery"],
+      "examples": ["What is the median dry van rate from TX to GA over the last 90 days?"]
+    }
+  ]
+}

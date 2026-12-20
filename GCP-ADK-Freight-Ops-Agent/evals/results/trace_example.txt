@@ -1,0 +1,17 @@
+# One live request (tender email -> priced quote), exported to Cloud Trace via OpenTelemetry.
+# Captured 2026-12-20 from the deployed Cloud Run service; durations in seconds.
+/run  8.65s
+  POST /run  8.65s
+    fastapi.endpoint  8.65s
+      invoke_workflow freight_ops_coordinator  8.64s
+        invoke_agent freight_ops_coordinator  8.40s
+          generate_content gemini-3.5-flash  1.13s
+          execute_tool tender_extractor  3.35s
+            invoke_workflow tender_extractor  3.34s
+              invoke_agent tender_extractor  2.57s
+                generate_content gemini-3.5-flash  2.39s
+          generate_content gemini-3.5-flash  1.24s
+          execute_tool price_tender  0.60s
+            BigQuery.job.begin  0.44s
+            BigQuery.getQueryResults  0.07s
+          generate_content gemini-3.5-flash  1.61s

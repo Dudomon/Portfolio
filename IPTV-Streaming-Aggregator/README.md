@@ -287,9 +287,8 @@ The platform was designed with focus on **operational efficiency** and **intuiti
 ## 💡 Business Value for OESCTV
 
 ### Content Expansion
-- **300+ third-party channels** added to platform
+- Carries **OESCTV and other TV and radio broadcasters**
 - **Local news** + **international content** unified
-- **Reduced content licensing costs** through aggregation
 
 ### Operational Efficiency
 - **Automated stream monitoring** reducing manual checks by 90%

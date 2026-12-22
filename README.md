@@ -7,19 +7,6 @@
 
 This repository is my software development portfolio. It contains a curated set of production oriented projects across AI systems, MLOps, data engineering, and enterprise backends.
 
-### Professional Experience Summary
-
-**AI/LLM Engineer & Full Stack Developer** (2024)
-- Delivered 4 production-ready AI/LLM integration projects for enterprise clients
-- Specialized in AWS Bedrock, multi-provider LLM gateways, and cost optimization (60%+ reductions)
-- Contract work for logistics companies, legal tech startups, and SaaS platforms
-- Average project duration: 2-4 months with measurable business impact
-
-**Data Engineering & MLOps Specialist** (2023-2024)
-- Built production data pipelines processing 100K+ events/second with sub-second latency
-- Implemented MLOps platforms with automated deployment, monitoring, and cost tracking
-- Expertise in GCP, AWS, Kafka, Flink, Databricks, and ML model lifecycle management
-
 ### Featured projects
 
 1. LedgerFlow: AI Document Intake for ERP Modernization `LedgerFlow`
@@ -84,19 +71,6 @@ Some projects are proprietary and include documentation only. Full source code c
 ## Português
 
 Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunto curado de projetos com foco em qualidade de produção nas áreas de sistemas de IA, MLOps, engenharia de dados e backends empresariais.
-
-### Resumo da Experiência Profissional
-
-**Engenheiro de IA/LLM & Desenvolvedor Full Stack** (2024)
-- Entregues 4 projetos de integração de IA/LLM prontos para produção para clientes empresariais
-- Especializado em AWS Bedrock, gateways multi-LLM e otimização de custos (reduções de 60%+)
-- Trabalho por contrato para empresas de logística, startups de legal tech e plataformas SaaS
-- Duração média dos projetos: 2-4 meses com impacto mensurável nos negócios
-
-**Especialista em Engenharia de Dados & MLOps** (2023-2024)
-- Construí pipelines de dados em produção processando 100K+ eventos/segundo com latência sub-segundo
-- Implementei plataformas MLOps com deployment automatizado, monitoramento e rastreamento de custos
-- Expertise em GCP, AWS, Kafka, Flink, Databricks e gerenciamento do ciclo de vida de modelos ML
 
 ### Projetos em destaque
 

@@ -15,12 +15,6 @@ This repository is my software development portfolio. It contains a curated set 
 - Contract work for logistics companies, legal tech startups, and SaaS platforms
 - Average project duration: 2-4 months with measurable business impact
 
-**Enterprise Software Developer** (2023-2024)
-- Developed logistics and warehouse management systems serving 120+ vehicles and 5+ enterprise clients
-- Replaced legacy systems reducing operational overhead by 40%
-- Specialized in ASP.NET Core, Clean Architecture, and multi-tenant SaaS platforms
-- Deployed solutions handling 50+ daily active users with 99.5%+ uptime
-
 **Data Engineering & MLOps Specialist** (2023-2024)
 - Built production data pipelines processing 100K+ events/second with sub-second latency
 - Implemented MLOps platforms with automated deployment, monitoring, and cost tracking
@@ -98,12 +92,6 @@ Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunt
 - Especializado em AWS Bedrock, gateways multi-LLM e otimização de custos (reduções de 60%+)
 - Trabalho por contrato para empresas de logística, startups de legal tech e plataformas SaaS
 - Duração média dos projetos: 2-4 meses com impacto mensurável nos negócios
-
-**Desenvolvedor de Software Empresarial** (2023-2024)
-- Desenvolvi sistemas de gestão de logística e armazéns atendendo 120+ veículos e 5+ clientes empresariais
-- Substituí sistemas legados reduzindo overhead operacional em 40%
-- Especializado em ASP.NET Core, Clean Architecture e plataformas SaaS multi-tenant
-- Soluções deployadas com 50+ usuários ativos diários e 99.5%+ uptime
 
 **Especialista em Engenharia de Dados & MLOps** (2023-2024)
 - Construí pipelines de dados em produção processando 100K+ eventos/segundo com latência sub-segundo

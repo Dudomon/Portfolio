@@ -1,7 +1,7 @@
 """
 IPTV Stream Aggregator Service
 
-This module handles integration with multiple third-party IPTV providers,
+This module handles integration with multiple broadcasters,
 normalizing different stream formats into a unified interface.
 """
 

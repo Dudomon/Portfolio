@@ -2,17 +2,17 @@
 
 **Multi-Source IPTV Channel Management & Streaming Platform**
 
-A production-grade IPTV management system that aggregates multiple third-party streaming sources into a unified broadcasting platform. Built for OESCTV, a local news network provider.
+A production-grade IPTV management system that brings multiple TV and radio broadcasters into one streaming platform. Built for OESCTV, a local news network provider.
 
 ---
 
 ## 🎯 Project Overview
 
-This system was developed to manage and distribute IPTV content from multiple external providers, creating a unified streaming experience for end users. The platform integrates local news content with third-party channel streams, providing a complete broadcasting solution.
+This system was developed to manage and distribute streams from multiple TV and radio broadcasters, creating a unified streaming experience for end users. The platform integrates local news content with streams from other broadcasters, providing a complete broadcasting solution.
 
 ### Key Features
 
-- **Multi-Source Stream Aggregation**: Integrate channels from multiple external IPTV providers
+- **Multi-Source Stream Aggregation**: Integrate channels from multiple broadcasters
 - **Intuitive Admin Dashboard**: Real-time monitoring interface with UX-optimized workflows
 - **EPG (Electronic Program Guide) Integration**: Automated program schedule synchronization
 - **Stream Health Monitoring**: Real-time monitoring of stream availability and quality
@@ -28,8 +28,8 @@ This system was developed to manage and distribute IPTV content from multiple ex
 
 ```
 ┌─────────────────┐
-│  External IPTV  │
-│   Providers     │ (Third-party streams)
+│  TV and radio   │
+│  broadcasters   │ (source streams)
 └────────┬────────┘
          │
          ├─── Provider A (M3U8 streams)
@@ -263,7 +263,7 @@ The platform was designed with focus on **operational efficiency** and **intuiti
 
 ---
 
-## 🔄 Integration with External Providers
+## 🔄 Integration with Broadcasters
 
 ### Supported Provider Types
 
@@ -336,10 +336,10 @@ IPTV-Streaming-Aggregator/
 ## 🎯 Use Cases
 
 ### 1. Local News Network
-OESCTV broadcasts local news while providing viewers access to national and international channels through third-party integrations.
+OESCTV broadcasts local news while providing viewers access to national and international channels through integrations with other broadcasters.
 
 ### 2. Multi-Provider Aggregation
-Combine streams from multiple IPTV providers into a single platform, managing authentication and billing centrally.
+Combine streams from multiple broadcasters into a single platform, managing authentication and billing centrally.
 
 ### 3. Corporate IPTV
 Deliver curated channel packages to hotels, hospitals, or corporate campuses with centralized management.

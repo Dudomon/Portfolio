@@ -37,7 +37,7 @@ Action Menu → Configure Failover
 **Time to Action**: 8 seconds (industry avg: 45s)
 
 ### Persona 2: Content Operator (Maria)
-**Goal**: Import new channels from third-party providers
+**Goal**: Import new channels from broadcasters
 **Pain Points**:
 - Manual channel entry is time-consuming
 - Difficult to preview streams before publishing

@@ -1,135 +1,85 @@
-# Eduardo Peiter Software Development Portfolio
+# Eduardo Lara Peiter
 
 [English](#english) | [Português](#português)
 
 <a name="english"></a>
 ## English
 
-This repository is my software development portfolio. It contains a curated set of production oriented projects across AI systems, MLOps, data engineering, and enterprise backends.
+**AI Engineer with a forward-deployed focus.** I take a problem from the first conversation to a working system: scope it, compare options and costs, build it, measure it.
+
+20+ years in software. Currently putting LLM extraction and voice AI into production for US freight and logistics. Based in Brazil, working remotely in English.
+
+[LinkedIn](https://www.linkedin.com/in/eduardo-lara-peiter-7347a935a) · dudu.peiter@gmail.com
+
+### Client work
+
+| Client | Problem | What I did | Outcome |
+|---|---|---|---|
+| Local news and streaming network (2024) | Wanted a streaming platform, but was unsure radio stations could be part of it | Wrote a feasibility proposal with streaming options and hosting costs, then built the platform and its monitoring dashboard | Many TV and radio broadcasters in one place. Measured on the dashboard: 5,000+ peak concurrent viewers, 10 TB+ per month, 99.5% uptime over six months |
+| Financial services company (2024) | Risk settings were configured by hand for each client | Compared reinforcement learning algorithms and network architectures on datasets built from scratch | Delivered a standalone tool that needs no setup, with interchangeable models and full paper-trading records |
+| Real estate company (2020–2024) | Listings, photos and customer records lived in a third-party ERP | Migrated the data and rebuilt it on AWS, then added a self-service payment widget | 50,000+ records on AWS. Customers look up invoices and reprint payment slips themselves |
+
+Client code is not published here, except for a sanitized version of the payment widget and parts of the streaming project.
 
 ### Featured projects
 
-1. LedgerFlow: AI Document Intake for ERP Modernization `LedgerFlow`
-   * React + TypeScript review workbench with an in-house component library, FastAPI + PostgreSQL (RLS, transactional outbox), Go worker extracting NF-e / invoice fields via rules and LLM structured output
-2. Azure AI Multi Agent RAG Platform `Azure-AI-Multi-Agent-RAG-Platform`
-   * Azure OpenAI, Azure AI Search, agentic orchestration, telemetry, evaluation design
-3. NestJS AI Gateway and Next.js Dashboard `NestJS-AI-Gateway-Dashboard`
-   * TypeScript first gateway, provider abstraction, SDK, UI surface
-4. Databricks MLOps with MLflow and Responsible AI `Databricks-MLflow-Responsible-AI`
-   * Lakehouse workflow, MLflow patterns, bias testing, explainability documentation
-5. MCP Brazilian Tax Server `MCP-Brazilian-Tax-Server`
-   * Model Context Protocol server (official Python SDK) exposing tools, resources and prompts for CNPJ/CPF validation, NF-e access key and XML parsing, consistency audit, tax calculation and CBS/IBS reform simulation; stdio and streamable HTTP with bearer auth
-6. LangGraph AP Reconciliation Agent `LangGraph-AP-Reconciliation-Agent`
-   * Stateful LangGraph agent for three-way invoice matching: durable SQLite checkpoints, human-in-the-loop interrupts, idempotent side effects, Langfuse tracing, and a golden-set evaluation that scores decisions and trajectories and gates CI
-7. Tray.ai Workflow Patterns `Tray-Workflow-Patterns`
-   * Nine importable Tray.ai workflows run end to end in a live workspace: LLM extraction with deterministic validation, source grounding and bounded self-repair, uncertain-write reconciliation, durable queue with idempotent finalize, shared HTTP hop with bounded retry, and offline evaluation
-8. Gold Trading RL Research `Gold-Trading-RL-Research`
-   * Recurrent multi-head PPO for intraday gold with a rule-based teacher, a custom simulation environment and a sealed out-of-sample protocol; reports the held-out results honestly, including what did not work
-9. PT-BR GPT From Scratch `PTBR-GPT-From-Scratch`
-   * GPT-style Transformer trained from scratch in PyTorch on Portuguese Wikipedia: custom BPE tokenizer (36% fewer tokens than GPT-2), RoPE/RMSNorm/SwiGLU model, DDP and FSDP2 training with exact resume, a 5-size scaling-law study, and LoRA fine-tuning of Qwen2.5-0.5B with Hugging Face for JSON extraction (88% exact records vs 20% few-shot)
-10. Freight Ops Agent on Google Cloud `GCP-ADK-Freight-Ops-Agent`
-   * Multi-agent assistant built with Google ADK and Gemini 3.5 Flash on Cloud Run: structured extraction, deterministic pricing from BigQuery lane history, human approval via ADK tool confirmation, idempotent quotes, Model Armor guardrails, A2A endpoint, OpenTelemetry traces in Cloud Trace, BigQuery agent analytics, and Terraform; a 30-case live evaluation on the deployed service (100% extraction and grounding, 0/5 injections produced a quote)
-11. Event-Driven Document Extraction on Google Cloud `GCP-Gemini-Document-Pipeline`
-   * Cloud Storage → Pub/Sub push (OIDC) → Cloud Run → Gemini PDF extraction with response schemas → validated rows in BigQuery: exactly-once writes keyed by object generation, retries with a dead-letter queue, replay and backfill tools, a quality view and cost per document; 90 synthetic PDFs across 3 layouts extracted with 100% field accuracy, plus a documented real incident and its recovery
+These are portfolio projects with synthetic data. Each README says what was measured and how.
 
-### Enterprise tax and SAP focused projects
+| Project | What it shows |
+|---|---|
+| [Freight Ops Agent](GCP-ADK-Freight-Ops-Agent) | Multi-agent assistant on Google Cloud that prices load tenders, with human approval and guardrails. 30-case evaluation against the live service: 100% extraction, and no injection attempt produced a quote |
+| [Document Extraction Pipeline](GCP-Gemini-Document-Pipeline) | Event-driven PDF extraction with exactly-once writes, dead-letter queue and replay. Includes a write-up of a real incident and its recovery |
+| [LedgerFlow](LedgerFlow) | AI document intake for ERPs: React review workbench, FastAPI, Go worker, multi-tenant Postgres |
+| [Tray.ai Workflow Patterns](Tray-Workflow-Patterns) | Nine integration workflows run end to end: retries, reconciliation, validated LLM extraction |
+| [MCP Brazilian Tax Server](MCP-Brazilian-Tax-Server) | Model Context Protocol server that gives LLM agents deterministic tax tools |
+| [LangGraph AP Reconciliation Agent](LangGraph-AP-Reconciliation-Agent) | Invoice matching that stops for a human when something does not match, with evals that gate CI |
 
-1. Brazilian Tax Calculation Library `.NET` `BrazilianTaxLibrary`
-2. Brazilian Tax Reform System `BrazilianTaxReform-System`
-3. SPED and NF-e Integration Hub `SPED-NFe-Integration-Hub`
-4. RITA inspired Tax Enablement Platform `RITA-TaxEnablement-Platform`
-5. SAP style ERP with tax modules `SAP-ERP-TaxModules`
+### More projects
 
-### Elixir and Phoenix projects
+- **LLMs and machine learning:** [PT-BR GPT From Scratch](PTBR-GPT-From-Scratch) · [Azure Multi-Agent RAG](Azure-AI-Multi-Agent-RAG-Platform) · [Gold Trading RL Research](Gold-Trading-RL-Research) · [Databricks MLOps](Databricks-MLflow-Responsible-AI)
+- **Full stack and platforms:** [NestJS AI Gateway](NestJS-AI-Gateway-Dashboard) · [Fleet Management, ASP.NET Core](FleetManagement-ASPNET-Core) · [Microservices E-Commerce](Microservices-ECommerce-Platform) · [Phoenix Marketplace](Elixir-Phoenix-Marketplace)
+- **Data:** [GCP Data Platform](GCP-DataEngineering-Platform) · [Real-Time Analytics](Real-Time-Analytics-Pipeline)
 
-1. Real Time Analytics with GraphQL Subscriptions `Elixir-GraphQL-Analytics`
-   * Absinthe GraphQL, Phoenix PubSub, Dataloader batching, subscription debouncing
-2. Phoenix Channels Chat Application `Elixir-Phoenix-Chat`
-   * Phoenix Presence, GenServer room supervision, React frontend with custom hooks
-3. E-Commerce Marketplace with GraphQL `Elixir-Phoenix-Marketplace`
-   * Multi-context Absinthe schema, Ecto multi-tenancy patterns, React with Apollo Client
+The other folders are older work and design documents.
 
-### Selected AI, data, and platform projects
-
-* Multi LLM gateway with cost tracking `multi-llm-gateway`
-* MLOps platform with MLflow and Kubernetes `MLOps-Platform-MLflow`
-* Legal document analyzer with AWS Bedrock `legal-doc-analyzer-bedrock`
-* Real time analytics pipeline `Real-Time-Analytics-Pipeline`
-* GCP data engineering platform `GCP-DataEngineering-Platform`
-
-### Notes
-
-Some projects are proprietary and include documentation only. Full source code can be shared on request for non proprietary projects.
-
-### Contact
-
-* GitHub: https://github.com/Dudomon
-* Location: Brazil
-* Languages: Portuguese native, English professional
+---
 
 <a name="português"></a>
 ## Português
 
-Este repositório é o meu portfólio de desenvolvimento. Ele contém um conjunto curado de projetos com foco em qualidade de produção nas áreas de sistemas de IA, MLOps, engenharia de dados e backends empresariais.
+**Engenheiro de IA com foco em forward deployment.** Levo um problema da primeira conversa até o sistema funcionando: defino o escopo, comparo opções e custos, construo e meço o resultado.
+
+Mais de 20 anos em software. Hoje coloco extração com LLM e IA de voz em produção para o setor de frete e logística dos EUA. Moro no Brasil e trabalho remotamente em inglês.
+
+[LinkedIn](https://www.linkedin.com/in/eduardo-lara-peiter-7347a935a) · dudu.peiter@gmail.com
+
+### Trabalhos para clientes
+
+| Cliente | Problema | O que eu fiz | Resultado |
+|---|---|---|---|
+| Rede local de notícias e streaming (2024) | Queria uma plataforma de streaming, mas não sabia se poderia incluir rádios | Escrevi uma proposta de viabilidade com opções de streaming e custos de hospedagem, depois construí a plataforma e o painel de monitoramento | Várias emissoras de TV e rádio em um só lugar. Medido no painel: pico de mais de 5.000 espectadores simultâneos, mais de 10 TB por mês e 99,5% de uptime em seis meses |
+| Empresa de serviços financeiros (2024) | O risco era configurado à mão para cada cliente | Comparei algoritmos de aprendizado por reforço e arquiteturas de rede em datasets criados do zero | Entreguei uma ferramenta independente que dispensa configuração, com modelos intercambiáveis e registros completos de paper trading |
+| Imobiliária (2020–2024) | Imóveis, fotos e cadastros de clientes ficavam no ERP de um terceiro | Migrei os dados e remontei tudo na AWS, depois criei um widget de autoatendimento para pagamentos | Mais de 50.000 registros na AWS. Os clientes consultam faturas e reimprimem boletos sozinhos |
+
+O código dos clientes não é publicado aqui, exceto uma versão sem dados sensíveis do widget de pagamentos e partes do projeto de streaming.
 
 ### Projetos em destaque
 
-1. LedgerFlow: Captura de Documentos com IA para Modernização de ERP `LedgerFlow`
-   * Workbench de revisão em React + TypeScript com biblioteca de componentes própria, FastAPI + PostgreSQL (RLS, transactional outbox), worker em Go extraindo campos de NF-e / faturas com regras e LLM com saída estruturada
-2. Plataforma RAG Multi Agent com Azure `Azure-AI-Multi-Agent-RAG-Platform`
-   * Azure OpenAI, Azure AI Search, orquestração com agentes, telemetria, desenho de avaliação
-3. Gateway de IA com NestJS e Dashboard com Next.js `NestJS-AI-Gateway-Dashboard`
-   * Gateway TypeScript, abstração de provedores, SDK, superfície de UI
-4. MLOps com Databricks, MLflow e Responsible AI `Databricks-MLflow-Responsible-AI`
-   * Lakehouse, padrões de MLflow, testes de viés, documentação de explicabilidade
-5. Servidor MCP Fiscal Brasileiro `MCP-Brazilian-Tax-Server`
-   * Servidor Model Context Protocol (SDK oficial em Python) com tools, resources e prompts para validação de CNPJ/CPF, chave de acesso e XML de NF-e, auditoria de consistência, cálculo de tributos e simulação da reforma CBS/IBS; stdio e streamable HTTP com autenticação bearer
-6. Agente de Conciliação de Contas a Pagar com LangGraph `LangGraph-AP-Reconciliation-Agent`
-   * Agente LangGraph com estado para three-way match de faturas: checkpoints duráveis em SQLite, interrupções para revisão humana, efeitos colaterais idempotentes, tracing com Langfuse e avaliação com golden set que mede decisões e trajetórias e bloqueia o CI
-7. Padrões de Workflow no Tray.ai `Tray-Workflow-Patterns`
-   * Nove workflows importáveis do Tray.ai executados de ponta a ponta num workspace real: extração com LLM e validação determinística, rastreabilidade à fonte e auto-reparo limitado, reconciliação de escrita incerta, fila durável com finalização idempotente, hop HTTP compartilhado com retry limitado e avaliação offline
-8. Pesquisa de RL para Trading de Ouro `Gold-Trading-RL-Research`
-   * PPO recorrente multi-head para ouro intraday, com professor baseado em regras, ambiente de simulação próprio e protocolo selado fora da amostra; resultados do holdout reportados com honestidade, incluindo o que não funcionou
-9. GPT em Português do Zero `PTBR-GPT-From-Scratch`
-   * Transformer estilo GPT treinado do zero em PyTorch na Wikipédia em português: tokenizador BPE próprio (36% menos tokens que o GPT-2), modelo com RoPE/RMSNorm/SwiGLU, treino com DDP e FSDP2 e retomada exata, estudo de lei de escala com 5 tamanhos e fine-tuning com LoRA do Qwen2.5-0.5B no Hugging Face para extração de JSON (88% de registros exatos contra 20% com few-shot)
-10. Agente de Operações de Frete no Google Cloud `GCP-ADK-Freight-Ops-Agent`
-   * Assistente multiagente com Google ADK e Gemini 3.5 Flash no Cloud Run: extração estruturada, precificação determinística a partir do histórico de rotas no BigQuery, aprovação humana via confirmação de ferramenta do ADK, cotações idempotentes, guardrails com Model Armor, endpoint A2A, traces OpenTelemetry no Cloud Trace, analytics do agente no BigQuery e Terraform; avaliação ao vivo com 30 casos no serviço implantado (100% de extração e fundamentação, 0 de 5 injeções geraram cotação)
-11. Extração de Documentos Orientada a Eventos no Google Cloud `GCP-Gemini-Document-Pipeline`
-   * Cloud Storage → Pub/Sub push (OIDC) → Cloud Run → extração de PDF com Gemini e response schema → linhas validadas no BigQuery: gravação exatamente uma vez pela geração do objeto, retries com dead-letter queue, ferramentas de replay e backfill, view de qualidade e custo por documento; 90 PDFs sintéticos em 3 layouts extraídos com 100% de acerto por campo, além de um incidente real documentado com a recuperação
+São projetos de portfólio com dados sintéticos. O README de cada um diz o que foi medido e como.
 
-### Projetos empresariais de impostos e integração com SAP
+| Projeto | O que demonstra |
+|---|---|
+| [Freight Ops Agent](GCP-ADK-Freight-Ops-Agent) | Assistente multiagente no Google Cloud que precifica pedidos de frete, com aprovação humana e guardrails. Avaliação de 30 casos no serviço em execução: 100% de extração, e nenhuma tentativa de injection gerou cotação |
+| [Document Extraction Pipeline](GCP-Gemini-Document-Pipeline) | Extração de PDFs orientada a eventos, com escrita exactly-once, dead-letter queue e replay. Inclui o relato de um incidente real e da recuperação |
+| [LedgerFlow](LedgerFlow) | Entrada de documentos com IA para ERPs: tela de revisão em React, FastAPI, worker em Go e Postgres multi-tenant |
+| [Tray.ai Workflow Patterns](Tray-Workflow-Patterns) | Nove workflows de integração executados de ponta a ponta: retries, reconciliação e extração validada com LLM |
+| [MCP Brazilian Tax Server](MCP-Brazilian-Tax-Server) | Servidor Model Context Protocol que dá a agentes de LLM ferramentas fiscais determinísticas |
+| [LangGraph AP Reconciliation Agent](LangGraph-AP-Reconciliation-Agent) | Conferência de faturas que para e chama uma pessoa quando algo não bate, com evals que controlam o CI |
 
-1. Biblioteca de cálculo tributário `.NET` `BrazilianTaxLibrary`
-2. Sistema de Reforma Tributária `BrazilianTaxReform-System`
-3. Hub de integração SPED e NF-e `SPED-NFe-Integration-Hub`
-4. Plataforma de Tax Enablement inspirada no RITA `RITA-TaxEnablement-Platform`
-5. ERP estilo SAP com módulos fiscais `SAP-ERP-TaxModules`
+### Mais projetos
 
-### Projetos Elixir e Phoenix
+- **LLMs e machine learning:** [PT-BR GPT From Scratch](PTBR-GPT-From-Scratch) · [Azure Multi-Agent RAG](Azure-AI-Multi-Agent-RAG-Platform) · [Gold Trading RL Research](Gold-Trading-RL-Research) · [Databricks MLOps](Databricks-MLflow-Responsible-AI)
+- **Full stack e plataformas:** [NestJS AI Gateway](NestJS-AI-Gateway-Dashboard) · [Fleet Management, ASP.NET Core](FleetManagement-ASPNET-Core) · [Microservices E-Commerce](Microservices-ECommerce-Platform) · [Phoenix Marketplace](Elixir-Phoenix-Marketplace)
+- **Dados:** [GCP Data Platform](GCP-DataEngineering-Platform) · [Real-Time Analytics](Real-Time-Analytics-Pipeline)
 
-1. Analytics em Tempo Real com GraphQL Subscriptions `Elixir-GraphQL-Analytics`
-   * Absinthe GraphQL, Phoenix PubSub, Dataloader batching, debouncing de subscriptions
-2. Aplicacao de Chat com Phoenix Channels `Elixir-Phoenix-Chat`
-   * Phoenix Presence, supervisao de salas com GenServer, frontend React com hooks customizados
-3. Marketplace E-Commerce com GraphQL `Elixir-Phoenix-Marketplace`
-   * Schema Absinthe multi-contexto, patterns de multi-tenancy com Ecto, React com Apollo Client
-
-### Projetos selecionados de IA, dados e plataforma
-
-* Gateway multi LLM com rastreamento de custos `multi-llm-gateway`
-* Plataforma MLOps com MLflow e Kubernetes `MLOps-Platform-MLflow`
-* Analisador de documentos jurídicos com AWS Bedrock `legal-doc-analyzer-bedrock`
-* Pipeline de analytics em tempo real `Real-Time-Analytics-Pipeline`
-* Plataforma de engenharia de dados na GCP `GCP-DataEngineering-Platform`
-
-### Observações
-
-Alguns projetos são proprietários e mostram somente documentação. O código completo pode ser disponibilizado mediante solicitação para projetos não proprietários.
-
-### Contato
-
-* GitHub: https://github.com/Dudomon
-* Localização: Brasil
-* Idiomas: Português nativo, Inglês profissional
-
-Last update: 2026-12-09
+As outras pastas são trabalhos mais antigos e documentos de design.
